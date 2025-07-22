@@ -19,3 +19,23 @@ sifrprobe 127.0.0.1:8899 --http --json | jq .first_byte.p99
 ```
 
 ## evidence (this machine, 2025-01-06)
+
+```console
+sifrprobe 127.0.0.1:8899  ok=5/5
+  connect    min 0.033  p50 0.073  p90 0.076  p99 0.076  max 0.076  mean 0.059 ms
+  first_byte min 1.488  p50 2.021  p90 5.321  p99 5.321  max 5.321  mean 2.550 ms
+```
+
+## install
+
+```sh
+git clone https://github.com/Sifr-Dev/sifr-probe && cd sifr-probe && make
+```
+
+## build from source / test
+
+`make` (no dependencies — g++ + libc). test: run against a local server, e.g.
+`python3 -m http.server 8899` then `sifrprobe 127.0.0.1:8899 --http`.
+
+## license
+`MIT`. built from zero.
