@@ -1,10 +1,13 @@
 {
-  "name": "wireprobe",
-  "description": "Network wire-protocol probe",
+  "name": "Specter",
+  "displayName": "Specter",
+  "repo": "wireprobe",
+  "description": "Zero-dependency TCP and HTTP first-byte latency prober (C++17, POSIX sockets)",
+  "summary": "Measure connect and first-byte latency with per-sample diagnostics and percentile summaries.",
   "stack": [
-    "make",
     "make"
   ],
   "status": "active",
-  "primary_language": "C++"
+  "primary_language": "C++",
+  "license": "MIT"
 }
