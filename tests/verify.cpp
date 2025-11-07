@@ -159,8 +159,8 @@ void test_parse_target() {
     CHECK(!target.explicit_port);
 
     section("parse_target: rejected inputs leave no ambiguous host/port split");
-    // Documented behaviour today: a bare host without a port is rejected by
-    // parse_target even though the usage string reads host[:port].
+    // A bare host without a port is rejected by parse_target; the usage string
+    // documents host:port, so this rejection is the documented contract.
     CHECK(!sifrprobe::parse_target("example.com", target));
     CHECK(!sifrprobe::parse_target("", target));
     CHECK(!sifrprobe::parse_target(":80", target));
