@@ -251,7 +251,7 @@ ProbeResult probe(const addrinfo& address, int timeout_ms, bool http,
 int main(int argc, char** argv) {
     if (argc < 2) {
         std::fprintf(stderr,
-                     "usage: sifrprobe host[:port] [-n COUNT] [-t TIMEOUT_MS] [--http] [--json]\n"
+                     "usage: sifrprobe host:port [-n COUNT] [-t TIMEOUT_MS] [--http] [--json]\n"
                      "       sifrprobe [IPv6-address]:port ...\n");
         return 2;
     }
