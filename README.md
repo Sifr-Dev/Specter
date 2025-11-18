@@ -11,7 +11,7 @@
   <img alt="Build: make" src="https://img.shields.io/badge/BUILD-MAKE-c8cdd7?style=for-the-badge&labelColor=05070a">
   <img alt="Checks: 193 passing" src="https://img.shields.io/badge/CHECKS-193_PASSING-39c5cf?style=for-the-badge&labelColor=05070a">
   <img alt="License MIT" src="https://img.shields.io/badge/LICENSE-MIT-2ea043?style=for-the-badge&labelColor=05070a">
-  <img alt="CI" src="https://github.com/Sifr-Dev/wireprobe/actions/workflows/ci.yml/badge.svg">
+  <img alt="CI" src="https://github.com/Sifr-Dev/Specter/actions/workflows/ci.yml/badge.svg">
 </p>
 
 </div>
@@ -29,8 +29,8 @@ table or as JSON. It links only libc and the POSIX socket API: no libcurl, no TL
 stack, no build system beyond `make`.
 
 The installed command keeps its original name, `sifrprobe`, so existing scripts
-continue to work. The product name is Specter; the repository is still
-`Sifr-Dev/wireprobe`.
+continue to work. The product name is Specter and the repository is
+`Sifr-Dev/Specter` (the former `wireprobe` URL redirects).
 
 ## Current capabilities
 
@@ -57,7 +57,7 @@ continue to work. The product name is Specter; the repository is still
 ## Quick start
 
 ```sh
-git clone https://github.com/Sifr-Dev/wireprobe.git
+git clone https://github.com/Sifr-Dev/Specter.git
 cd wireprobe
 make
 ./sifrprobe 127.0.0.1:8899 -n 20 --http
