@@ -1,7 +1,7 @@
 {
   "name": "Specter",
   "displayName": "Specter",
-  "repo": "wireprobe",
+  "repo": "Specter",
   "description": "Zero-dependency TCP and HTTP first-byte latency prober (C++17, POSIX sockets)",
   "summary": "Measure connect and first-byte latency with per-sample diagnostics and percentile summaries.",
   "stack": [
