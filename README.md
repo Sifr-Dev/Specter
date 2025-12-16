@@ -58,7 +58,7 @@ continue to work. The product name is Specter and the repository is
 
 ```sh
 git clone https://github.com/Sifr-Dev/Specter.git
-cd wireprobe
+cd Specter
 make
 ./sifrprobe 127.0.0.1:8899 -n 20 --http
 ```
