@@ -1,6 +1,6 @@
 #pragma once
 
-// Pure, network-free pieces of sifrprobe: argument/target parsing, JSON string
+// Pure, network-free pieces of specter: argument/target parsing, JSON string
 // escaping, and the errno-to-diagnostic mapping. Kept separate from main.cpp so
 // they can be exercised by the deterministic test harness (tests/verify.cpp)
 // without opening a socket.
@@ -12,7 +12,7 @@
 #include <cstring>
 #include <string>
 
-namespace sifrprobe {
+namespace specter {
 
 struct Target {
     std::string text;
@@ -195,4 +195,4 @@ inline std::string describe_failure(Phase phase, FailureCause cause, int os_erro
     return {};
 }
 
-}  // namespace sifrprobe
+}  // namespace specter
