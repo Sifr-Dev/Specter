@@ -16,9 +16,9 @@
 
 </div>
 
-> Specter (formerly `wireprobe`) opens a socket, waits for the answer, and reports
-> what the wire actually did — including the difference between a timeout, a
-> reset, and a peer that closed.
+> Specter opens a socket, waits for the answer, and reports what the wire
+> actually did — including the difference between a timeout, a reset, and a peer
+> that closed.
 
 ## What it is
 
@@ -28,9 +28,7 @@ response. Results are summarised as min/p50/p90/p99/max/mean, either as a human
 table or as JSON. It links only libc and the POSIX socket API: no libcurl, no TLS
 stack, no build system beyond `make`.
 
-The installed command keeps its original name, `sifrprobe`, so existing scripts
-continue to work. The product name is Specter and the repository is
-`Sifr-Dev/Specter` (the former `wireprobe` URL redirects).
+The installed command is `specter`; the repository is `Sifr-Dev/Specter`.
 
 ## Current capabilities
 
@@ -60,14 +58,14 @@ continue to work. The product name is Specter and the repository is
 git clone https://github.com/Sifr-Dev/Specter.git
 cd Specter
 make
-./sifrprobe 127.0.0.1:8899 -n 20 --http
+./specter 127.0.0.1:8899 -n 20 --http
 ```
 
 A local server to probe against:
 
 ```sh
 python3 -m http.server 8899 --bind 127.0.0.1 &
-./sifrprobe 127.0.0.1:8899 -n 20 --http --json | jq .first_byte.p99
+./specter 127.0.0.1:8899 -n 20 --http --json | jq .first_byte.p99
 ```
 
 The port is mandatory: `host:port`, or `[ipv6-address]:port`. A bare host is
@@ -119,11 +117,11 @@ loopback path, not a real network.
 - **Hardware:** AMD Ryzen 7 7435HS (8C/16T), 15 GiB RAM, Linux 7.3.4-zen2 x86_64.
 - **Workload:** `python3 -m http.server 8899 --bind 127.0.0.1`, HTTP/1.0 GET.
 - **Sample size:** 20 sequential samples, default 2000 ms timeout.
-- **Methodology:** one run of `./sifrprobe 127.0.0.1:8899 -n 20 --http`; times in
+- **Methodology:** one run of `./specter 127.0.0.1:8899 -n 20 --http`; times in
   milliseconds; no warm-up discarded.
 
 ```text
-sifrprobe 127.0.0.1:8899  ok=20/20 connected=20 first_byte_ok=20
+specter 127.0.0.1:8899  ok=20/20 connected=20 first_byte_ok=20
   connect    min 0.027  p50 0.038  p90 0.060  p99 0.078  max 0.078  mean 0.040 ms
   first_byte min 0.443  p50 1.448  p90 2.083  p99 4.507  max 4.507  mean 1.333 ms
 ```
@@ -150,8 +148,6 @@ sequential, so there is no concurrency effect to measure.
 - Concurrent in-flight samples behind a `-c` concurrency flag.
 - Multi-target runs from a file, with per-target exit aggregation.
 - CSV/histogram output and configurable percentile sets.
-- Renaming the installed binary to `specter` while keeping `sifrprobe` as an
-  alias.
 
 ## License
 

@@ -1,5 +1,5 @@
-// sifrprobe — zero-dependency TCP and HTTP first-byte latency prober.
-//   sifrprobe host[:port] [-n COUNT] [-t TIMEOUT_MS] [--json] [--http]
+// specter — zero-dependency TCP and HTTP first-byte latency prober.
+//   specter host[:port] [-n COUNT] [-t TIMEOUT_MS] [--json] [--http]
 #include <algorithm>
 #include <cerrno>
 #include <charconv>
@@ -47,27 +47,27 @@ struct ProbeResult {
     // cause the kernel or the peer actually delivered. Distinguishing
     // "refused in 0.02 ms" from "no answer in 2000 ms" — and a peer close from
     // a deadline expiry — is the point of the diagnostic.
-    sifrprobe::Phase failed_phase = sifrprobe::Phase::Connect;
-    sifrprobe::FailureCause cause = sifrprobe::FailureCause::None;
+    specter::Phase failed_phase = specter::Phase::Connect;
+    specter::FailureCause cause = specter::FailureCause::None;
     int os_error = 0;
 };
 
-using sifrprobe::parse_positive;
-using sifrprobe::parse_target;
-using sifrprobe::Target;
+using specter::parse_positive;
+using specter::parse_target;
+using specter::Target;
 
-void print_duration(const char* label, const sifrprobe::Percentiles& stats) {
+void print_duration(const char* label, const specter::Percentiles& stats) {
     std::printf("  %-10s min %.3f  p50 %.3f  p90 %.3f  p99 %.3f  max %.3f  mean %.3f ms\n",
                 label, stats.min, stats.p50, stats.p90, stats.p99, stats.max, stats.mean);
 }
 
-void print_json_stats(const char* label, const sifrprobe::Percentiles& stats) {
+void print_json_stats(const char* label, const specter::Percentiles& stats) {
     std::printf(",\"%s\":{\"min\":%.3f,\"p50\":%.3f,\"p90\":%.3f,\"p99\":%.3f,"
                 "\"max\":%.3f,\"mean\":%.3f}",
                 label, stats.min, stats.p50, stats.p90, stats.p99, stats.max, stats.mean);
 }
 
-using sifrprobe::json_escape;
+using specter::json_escape;
 
 // Outcome of waiting for a socket event. A deadline expiry and a real select()
 // failure are different facts: only the former is a timeout.
@@ -113,28 +113,28 @@ bool connect_in_progress(int error) {
 bool finish_connect(int fd, Clock::time_point deadline, ProbeResult& result) {
     const WaitStatus status = wait_for(fd, true, deadline);
     if (status == WaitStatus::TimedOut) {
-        result.failed_phase = sifrprobe::Phase::Connect;
-        result.cause = sifrprobe::FailureCause::TimedOut;
+        result.failed_phase = specter::Phase::Connect;
+        result.cause = specter::FailureCause::TimedOut;
         return false;
     }
     if (status == WaitStatus::Failed) {
-        result.failed_phase = sifrprobe::Phase::Connect;
+        result.failed_phase = specter::Phase::Connect;
         result.os_error = errno;
-        result.cause = sifrprobe::classify_connect_failure(errno);
+        result.cause = specter::classify_connect_failure(errno);
         return false;
     }
     int socket_error = 0;
     socklen_t length = sizeof socket_error;
     if (getsockopt(fd, SOL_SOCKET, SO_ERROR, &socket_error, &length) != 0) {
-        result.failed_phase = sifrprobe::Phase::Connect;
+        result.failed_phase = specter::Phase::Connect;
         result.os_error = errno;
-        result.cause = sifrprobe::classify_connect_failure(errno);
+        result.cause = specter::classify_connect_failure(errno);
         return false;
     }
     if (socket_error != 0) {
-        result.failed_phase = sifrprobe::Phase::Connect;
+        result.failed_phase = specter::Phase::Connect;
         result.os_error = socket_error;
-        result.cause = sifrprobe::classify_connect_failure(socket_error);
+        result.cause = specter::classify_connect_failure(socket_error);
         return false;
     }
     return true;
@@ -146,14 +146,14 @@ bool send_all(int fd, const std::string& data, Clock::time_point deadline,
     while (offset < data.size()) {
         const WaitStatus status = wait_for(fd, true, deadline);
         if (status == WaitStatus::TimedOut) {
-            result.failed_phase = sifrprobe::Phase::Send;
-            result.cause = sifrprobe::FailureCause::TimedOut;
+            result.failed_phase = specter::Phase::Send;
+            result.cause = specter::FailureCause::TimedOut;
             return false;
         }
         if (status == WaitStatus::Failed) {
-            result.failed_phase = sifrprobe::Phase::Send;
+            result.failed_phase = specter::Phase::Send;
             result.os_error = errno;
-            result.cause = sifrprobe::classify_socket_error(errno);
+            result.cause = specter::classify_socket_error(errno);
             return false;
         }
         const ssize_t sent = send(fd, data.data() + offset, data.size() - offset, MSG_NOSIGNAL);
@@ -164,9 +164,9 @@ bool send_all(int fd, const std::string& data, Clock::time_point deadline,
         } else if (sent < 0 && (errno == EAGAIN || errno == EWOULDBLOCK)) {
             continue;  // spurious writability; wait_for() re-checks the deadline
         } else {
-            result.failed_phase = sifrprobe::Phase::Send;
+            result.failed_phase = specter::Phase::Send;
             result.os_error = sent == 0 ? 0 : errno;
-            result.cause = sifrprobe::classify_socket_error(result.os_error);
+            result.cause = specter::classify_socket_error(result.os_error);
             return false;
         }
     }
@@ -180,15 +180,15 @@ ProbeResult probe(const addrinfo& address, int timeout_ms, bool http,
     ProbeResult result;
     Socket socket{::socket(address.ai_family, address.ai_socktype, address.ai_protocol)};
     if (socket.fd < 0) {
-        result.failed_phase = sifrprobe::Phase::Connect;
+        result.failed_phase = specter::Phase::Connect;
         result.os_error = errno;
-        result.cause = sifrprobe::classify_socket_error(errno);
+        result.cause = specter::classify_socket_error(errno);
         return result;
     }
     if (!set_nonblocking(socket.fd)) {
-        result.failed_phase = sifrprobe::Phase::Connect;
+        result.failed_phase = specter::Phase::Connect;
         result.os_error = errno;
-        result.cause = sifrprobe::classify_socket_error(errno);
+        result.cause = specter::classify_socket_error(errno);
         return result;
     }
 
@@ -196,9 +196,9 @@ ProbeResult probe(const addrinfo& address, int timeout_ms, bool http,
     const auto deadline = start + std::chrono::milliseconds(timeout_ms);
     if (connect(socket.fd, address.ai_addr, address.ai_addrlen) < 0 &&
         !connect_in_progress(errno)) {
-        result.failed_phase = sifrprobe::Phase::Connect;
+        result.failed_phase = specter::Phase::Connect;
         result.os_error = errno;
-        result.cause = sifrprobe::classify_connect_failure(errno);
+        result.cause = specter::classify_connect_failure(errno);
         return result;
     }
     if (!finish_connect(socket.fd, deadline, result)) return result;
@@ -208,20 +208,20 @@ ProbeResult probe(const addrinfo& address, int timeout_ms, bool http,
     result.connect_ms = Duration(connected - start).count();
     if (!http) return result;
 
-    const std::string request = sifrprobe::http_get_request(host);
+    const std::string request = specter::http_get_request(host);
     if (!send_all(socket.fd, request, deadline, result)) return result;
 
     for (;;) {
         const WaitStatus status = wait_for(socket.fd, false, deadline);
         if (status == WaitStatus::TimedOut) {
-            result.failed_phase = sifrprobe::Phase::FirstByte;
-            result.cause = sifrprobe::FailureCause::TimedOut;
+            result.failed_phase = specter::Phase::FirstByte;
+            result.cause = specter::FailureCause::TimedOut;
             return result;
         }
         if (status == WaitStatus::Failed) {
-            result.failed_phase = sifrprobe::Phase::FirstByte;
+            result.failed_phase = specter::Phase::FirstByte;
             result.os_error = errno;
-            result.cause = sifrprobe::classify_first_byte_failure(errno, false);
+            result.cause = specter::classify_first_byte_failure(errno, false);
             return result;
         }
         char byte;
@@ -233,15 +233,15 @@ ProbeResult probe(const addrinfo& address, int timeout_ms, bool http,
         }
         if (received == 0) {
             // A clean FIN before any byte is a peer decision, not a deadline expiry.
-            result.failed_phase = sifrprobe::Phase::FirstByte;
-            result.cause = sifrprobe::FailureCause::PeerClosed;
+            result.failed_phase = specter::Phase::FirstByte;
+            result.cause = specter::FailureCause::PeerClosed;
             return result;
         }
         if (errno == EINTR) continue;  // a signal must not fake a sample failure
         if (errno == EAGAIN || errno == EWOULDBLOCK) continue;  // wait_for() re-checks the deadline
-        result.failed_phase = sifrprobe::Phase::FirstByte;
+        result.failed_phase = specter::Phase::FirstByte;
         result.os_error = errno;
-        result.cause = sifrprobe::classify_first_byte_failure(errno, false);
+        result.cause = specter::classify_first_byte_failure(errno, false);
         return result;
     }
 }
@@ -251,8 +251,8 @@ ProbeResult probe(const addrinfo& address, int timeout_ms, bool http,
 int main(int argc, char** argv) {
     if (argc < 2) {
         std::fprintf(stderr,
-                     "usage: sifrprobe host:port [-n COUNT] [-t TIMEOUT_MS] [--http] [--json]\n"
-                     "       sifrprobe [IPv6-address]:port ...\n");
+                     "usage: specter host:port [-n COUNT] [-t TIMEOUT_MS] [--http] [--json]\n"
+                     "       specter [IPv6-address]:port ...\n");
         return 2;
     }
 
@@ -319,11 +319,11 @@ int main(int argc, char** argv) {
         if (!sample.connected) {
             // Every failure path sets a cause; fall back to a named cause rather
             // than printing an empty diagnostic if one is ever missed.
-            const auto cause = sample.cause == sifrprobe::FailureCause::None
-                                   ? sifrprobe::FailureCause::Other
+            const auto cause = sample.cause == specter::FailureCause::None
+                                   ? specter::FailureCause::Other
                                    : sample.cause;
             std::fprintf(stderr, "sample %d: %s\n", i + 1,
-                         sifrprobe::describe_failure(sample.failed_phase, cause,
+                         specter::describe_failure(sample.failed_phase, cause,
                                                      sample.os_error, timeout_ms)
                              .c_str());
             continue;
@@ -334,11 +334,11 @@ int main(int argc, char** argv) {
             first_bytes.push_back(sample.first_byte_ms);
             ++first_byte_ok;
         } else if (http) {
-            const auto cause = sample.cause == sifrprobe::FailureCause::None
-                                   ? sifrprobe::FailureCause::Other
+            const auto cause = sample.cause == specter::FailureCause::None
+                                   ? specter::FailureCause::Other
                                    : sample.cause;
             std::fprintf(stderr, "sample %d: %s\n", i + 1,
-                         sifrprobe::describe_failure(sample.failed_phase, cause,
+                         specter::describe_failure(sample.failed_phase, cause,
                                                      sample.os_error, timeout_ms)
                              .c_str());
         }
@@ -348,8 +348,8 @@ int main(int argc, char** argv) {
     // TCP-only samples are successful when connect completes. HTTP samples are
     // successful only when a byte arrives, regardless of whether it is valid HTTP.
     const int ok = http ? first_byte_ok : connected;
-    const auto c = sifrprobe::summarize(connects);
-    const auto f = sifrprobe::summarize(first_bytes);
+    const auto c = specter::summarize(connects);
+    const auto f = specter::summarize(first_bytes);
     if (json) {
         std::printf("{\"target\":\"%s\",\"count\":%d,\"ok\":%d,"
                     "\"connected\":%d,\"first_byte_ok\":%d",
@@ -358,7 +358,7 @@ int main(int argc, char** argv) {
         if (http) print_json_stats("first_byte", f);
         std::printf("}\n");
     } else {
-        std::printf("sifrprobe %s  ok=%d/%d connected=%d", target.text.c_str(), ok, count, connected);
+        std::printf("specter %s  ok=%d/%d connected=%d", target.text.c_str(), ok, count, connected);
         if (http) std::printf(" first_byte_ok=%d", first_byte_ok);
         std::printf("\n");
         print_duration("connect", c);
