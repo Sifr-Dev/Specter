@@ -4,7 +4,7 @@
 #include <cstddef>
 #include <vector>
 
-namespace sifrprobe {
+namespace specter {
 
 struct Percentiles {
     double min;
@@ -33,4 +33,4 @@ inline Percentiles summarize(const std::vector<double>& values) {
     return {sorted.front(), at(0.50), at(0.90), at(0.99), sorted.back(), sum / size};
 }
 
-}  // namespace sifrprobe
+}  // namespace specter

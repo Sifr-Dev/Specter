@@ -1,6 +1,6 @@
-// sifrprobe deterministic verification harness.
+// specter deterministic verification harness.
 //
-//   verify [path-to-sifrprobe]
+//   verify [path-to-specter]
 //
 // Exercises the real, network-free logic used by the prober: percentile
 // statistics, target/argument parsing, JSON escaping, HTTP request framing,
@@ -56,7 +56,7 @@ bool close_enough(double actual, double expected) {
 
 void expect_stats(const std::vector<double>& values, double min, double p50,
                   double p90, double p99, double max, double mean) {
-    const auto stats = sifrprobe::summarize(values);
+    const auto stats = specter::summarize(values);
     CHECK(close_enough(stats.min, min));
     CHECK(close_enough(stats.p50, p50));
     CHECK(close_enough(stats.p90, p90));
@@ -84,7 +84,7 @@ void test_stats() {
     section("stats: input order must not matter and input must not be mutated");
     std::vector<double> shuffled{9, 1, 8, 2, 7, 3, 6, 4, 5, 0};
     const std::vector<double> original = shuffled;
-    const auto sorted_stats = sifrprobe::summarize(shuffled);
+    const auto sorted_stats = specter::summarize(shuffled);
     CHECK(shuffled == original);  // summarize() must work on a copy
     CHECK(close_enough(sorted_stats.min, 0.0));
     CHECK(close_enough(sorted_stats.p50, 5.0));
@@ -99,7 +99,7 @@ void test_stats() {
         state = state * 1664525U + 1013904223U;
         many.push_back(static_cast<double>(state % 10000U) / 8.0);
     }
-    const auto m = sifrprobe::summarize(many);
+    const auto m = specter::summarize(many);
     CHECK(m.min <= m.p50);
     CHECK(m.p50 <= m.p90);
     CHECK(m.p90 <= m.p99);
@@ -112,48 +112,48 @@ void test_stats() {
 void test_parse_positive() {
     section("parse_positive: accepts only a full positive decimal integer");
     int value = 0;
-    CHECK(sifrprobe::parse_positive("1", value) && value == 1);
-    CHECK(sifrprobe::parse_positive("20", value) && value == 20);
-    CHECK(sifrprobe::parse_positive("1000000", value) && value == 1000000);
-    CHECK(!sifrprobe::parse_positive("0", value));
-    CHECK(!sifrprobe::parse_positive("-1", value));
-    CHECK(!sifrprobe::parse_positive("+5", value));
-    CHECK(!sifrprobe::parse_positive("abc", value));
-    CHECK(!sifrprobe::parse_positive("10x", value));
-    CHECK(!sifrprobe::parse_positive("", value));
-    CHECK(!sifrprobe::parse_positive(" 10", value));
-    CHECK(!sifrprobe::parse_positive("9999999999999999999999", value));  // out of range
+    CHECK(specter::parse_positive("1", value) && value == 1);
+    CHECK(specter::parse_positive("20", value) && value == 20);
+    CHECK(specter::parse_positive("1000000", value) && value == 1000000);
+    CHECK(!specter::parse_positive("0", value));
+    CHECK(!specter::parse_positive("-1", value));
+    CHECK(!specter::parse_positive("+5", value));
+    CHECK(!specter::parse_positive("abc", value));
+    CHECK(!specter::parse_positive("10x", value));
+    CHECK(!specter::parse_positive("", value));
+    CHECK(!specter::parse_positive(" 10", value));
+    CHECK(!specter::parse_positive("9999999999999999999999", value));  // out of range
 }
 
 void test_parse_target() {
     section("parse_target: host:port forms");
-    sifrprobe::Target target;
+    specter::Target target;
 
-    CHECK(sifrprobe::parse_target("example.com:80", target));
+    CHECK(specter::parse_target("example.com:80", target));
     CHECK(target.text == "example.com:80");
     CHECK(target.host == "example.com");
     CHECK(target.port == "80");
     CHECK(target.explicit_port);
 
-    CHECK(sifrprobe::parse_target("127.0.0.1:8899", target));
+    CHECK(specter::parse_target("127.0.0.1:8899", target));
     CHECK(target.host == "127.0.0.1");
     CHECK(target.port == "8899");
 
-    CHECK(sifrprobe::parse_target("localhost:http", target));  // service names
+    CHECK(specter::parse_target("localhost:http", target));  // service names
     CHECK(target.port == "http");
 
     section("parse_target: bracketed IPv6");
-    CHECK(sifrprobe::parse_target("[::1]:8080", target));
+    CHECK(specter::parse_target("[::1]:8080", target));
     CHECK(target.host == "::1");
     CHECK(target.port == "8080");
     CHECK(target.explicit_port);
 
-    CHECK(sifrprobe::parse_target("[fe80::1%eth0]:443", target));
+    CHECK(specter::parse_target("[fe80::1%eth0]:443", target));
     CHECK(target.host == "fe80::1%eth0");
     CHECK(target.port == "443");
 
     // Bracketed IPv6 without a port is accepted with no explicit port.
-    CHECK(sifrprobe::parse_target("[::1]", target));
+    CHECK(specter::parse_target("[::1]", target));
     CHECK(target.host == "::1");
     CHECK(target.port.empty());
     CHECK(!target.explicit_port);
@@ -161,35 +161,35 @@ void test_parse_target() {
     section("parse_target: rejected inputs leave no ambiguous host/port split");
     // A bare host without a port is rejected by parse_target; the usage string
     // documents host:port, so this rejection is the documented contract.
-    CHECK(!sifrprobe::parse_target("example.com", target));
-    CHECK(!sifrprobe::parse_target("", target));
-    CHECK(!sifrprobe::parse_target(":80", target));
-    CHECK(!sifrprobe::parse_target("host:", target));
-    CHECK(!sifrprobe::parse_target("[::1", target));
-    CHECK(!sifrprobe::parse_target("[]", target));
-    CHECK(!sifrprobe::parse_target("[::1]x", target));
-    CHECK(!sifrprobe::parse_target("[::1]:", target));
-    CHECK(!sifrprobe::parse_target("host:80:90", target));  // unbracketed multi-colon
-    CHECK(!sifrprobe::parse_target("a]b", target));
-    CHECK(!sifrprobe::parse_target("[a]b]c", target));
+    CHECK(!specter::parse_target("example.com", target));
+    CHECK(!specter::parse_target("", target));
+    CHECK(!specter::parse_target(":80", target));
+    CHECK(!specter::parse_target("host:", target));
+    CHECK(!specter::parse_target("[::1", target));
+    CHECK(!specter::parse_target("[]", target));
+    CHECK(!specter::parse_target("[::1]x", target));
+    CHECK(!specter::parse_target("[::1]:", target));
+    CHECK(!specter::parse_target("host:80:90", target));  // unbracketed multi-colon
+    CHECK(!specter::parse_target("a]b", target));
+    CHECK(!specter::parse_target("[a]b]c", target));
 }
 
 void test_json_escape() {
     section("json_escape: JSON-safe strings");
-    CHECK(sifrprobe::json_escape("plain") == "plain");
-    CHECK(sifrprobe::json_escape("a\"b\\c") == "a\\\"b\\\\c");
-    CHECK(sifrprobe::json_escape("\b\f\n\r\t") == "\\b\\f\\n\\r\\t");
-    CHECK(sifrprobe::json_escape("\x01\x1f") == "\\u0001\\u001f");
-    CHECK(sifrprobe::json_escape(std::string("\x7f", 1)) == std::string("\x7f", 1));  // DEL is not a JSON escape
-    CHECK(sifrprobe::json_escape("host:80") == "host:80");
-    CHECK(sifrprobe::json_escape("") == "");
+    CHECK(specter::json_escape("plain") == "plain");
+    CHECK(specter::json_escape("a\"b\\c") == "a\\\"b\\\\c");
+    CHECK(specter::json_escape("\b\f\n\r\t") == "\\b\\f\\n\\r\\t");
+    CHECK(specter::json_escape("\x01\x1f") == "\\u0001\\u001f");
+    CHECK(specter::json_escape(std::string("\x7f", 1)) == std::string("\x7f", 1));  // DEL is not a JSON escape
+    CHECK(specter::json_escape("host:80") == "host:80");
+    CHECK(specter::json_escape("") == "");
     // Bytes >= 0x80 are passed through unchanged (valid UTF-8 stays intact).
-    CHECK(sifrprobe::json_escape("caf\xc3\xa9") == "caf\xc3\xa9");
+    CHECK(specter::json_escape("caf\xc3\xa9") == "caf\xc3\xa9");
 }
 
 void test_http_request() {
     section("http_get_request: exact HTTP/1.0 framing");
-    const std::string request = sifrprobe::http_get_request("example.com");
+    const std::string request = specter::http_get_request("example.com");
     CHECK(request == "GET / HTTP/1.0\r\nHost: example.com\r\nConnection: close\r\n\r\n");
     CHECK(request.find("\r\n\r\n") == request.size() - 4);  // exactly one blank-line terminator
     CHECK(request.find("Host: example.com") != std::string::npos);
@@ -198,62 +198,62 @@ void test_http_request() {
 
 void test_connect_failure() {
     section("classify_connect_failure: diagnostics map to causes");
-    CHECK(sifrprobe::classify_connect_failure(ECONNREFUSED) == sifrprobe::FailureCause::Refused);
-    CHECK(sifrprobe::classify_connect_failure(ENETUNREACH) == sifrprobe::FailureCause::NetworkUnreachable);
-    CHECK(sifrprobe::classify_connect_failure(EHOSTUNREACH) == sifrprobe::FailureCause::HostUnreachable);
-    CHECK(sifrprobe::classify_connect_failure(ETIMEDOUT) == sifrprobe::FailureCause::TimedOut);
+    CHECK(specter::classify_connect_failure(ECONNREFUSED) == specter::FailureCause::Refused);
+    CHECK(specter::classify_connect_failure(ENETUNREACH) == specter::FailureCause::NetworkUnreachable);
+    CHECK(specter::classify_connect_failure(EHOSTUNREACH) == specter::FailureCause::HostUnreachable);
+    CHECK(specter::classify_connect_failure(ETIMEDOUT) == specter::FailureCause::TimedOut);
     // Zero is not an error: it must never be interpreted as a timeout. Timeouts
     // are set by the caller that watched the deadline expire.
-    CHECK(sifrprobe::classify_connect_failure(0) == sifrprobe::FailureCause::None);
-    CHECK(sifrprobe::classify_connect_failure(ECONNRESET) == sifrprobe::FailureCause::ConnectionReset);
-    CHECK(sifrprobe::classify_connect_failure(EACCES) == sifrprobe::FailureCause::Other);
-    CHECK(sifrprobe::classify_connect_failure(EMFILE) == sifrprobe::FailureCause::Other);
+    CHECK(specter::classify_connect_failure(0) == specter::FailureCause::None);
+    CHECK(specter::classify_connect_failure(ECONNRESET) == specter::FailureCause::ConnectionReset);
+    CHECK(specter::classify_connect_failure(EACCES) == specter::FailureCause::Other);
+    CHECK(specter::classify_connect_failure(EMFILE) == specter::FailureCause::Other);
 
     section("classify_first_byte_failure: a peer that closes is not a timeout");
     // The whole point: recv()==0 is a definite answer, and errno==0 without a
     // peer close must not be silently promoted to TimedOut either.
-    CHECK(sifrprobe::classify_first_byte_failure(0, true) == sifrprobe::FailureCause::PeerClosed);
-    CHECK(sifrprobe::classify_first_byte_failure(ECONNRESET, true) == sifrprobe::FailureCause::PeerClosed);
-    CHECK(sifrprobe::classify_first_byte_failure(ECONNRESET, false) == sifrprobe::FailureCause::ConnectionReset);
-    CHECK(sifrprobe::classify_first_byte_failure(0, false) != sifrprobe::FailureCause::TimedOut);
-    CHECK(sifrprobe::classify_first_byte_failure(ETIMEDOUT, false) == sifrprobe::FailureCause::TimedOut);
+    CHECK(specter::classify_first_byte_failure(0, true) == specter::FailureCause::PeerClosed);
+    CHECK(specter::classify_first_byte_failure(ECONNRESET, true) == specter::FailureCause::PeerClosed);
+    CHECK(specter::classify_first_byte_failure(ECONNRESET, false) == specter::FailureCause::ConnectionReset);
+    CHECK(specter::classify_first_byte_failure(0, false) != specter::FailureCause::TimedOut);
+    CHECK(specter::classify_first_byte_failure(ETIMEDOUT, false) == specter::FailureCause::TimedOut);
 
     section("describe_failure: phase and cause survive to the operator");
-    const auto connect_timeout = sifrprobe::describe_failure(
-        sifrprobe::Phase::Connect, sifrprobe::FailureCause::TimedOut, 0, 2000);
+    const auto connect_timeout = specter::describe_failure(
+        specter::Phase::Connect, specter::FailureCause::TimedOut, 0, 2000);
     CHECK(connect_timeout.find("connect timed out") != std::string::npos);
     CHECK(connect_timeout.find("2000") != std::string::npos);
-    const auto first_byte_timeout = sifrprobe::describe_failure(
-        sifrprobe::Phase::FirstByte, sifrprobe::FailureCause::TimedOut, 0, 300);
+    const auto first_byte_timeout = specter::describe_failure(
+        specter::Phase::FirstByte, specter::FailureCause::TimedOut, 0, 300);
     CHECK(first_byte_timeout.find("first byte timed out") != std::string::npos);
     CHECK(first_byte_timeout.find("300") != std::string::npos);
-    const auto send_timeout = sifrprobe::describe_failure(
-        sifrprobe::Phase::Send, sifrprobe::FailureCause::TimedOut, 0, 300);
+    const auto send_timeout = specter::describe_failure(
+        specter::Phase::Send, specter::FailureCause::TimedOut, 0, 300);
     CHECK(send_timeout.find("request send timed out") != std::string::npos);
     CHECK(send_timeout.find("first byte") == std::string::npos);
-    const auto peer_closed = sifrprobe::describe_failure(
-        sifrprobe::Phase::FirstByte, sifrprobe::FailureCause::PeerClosed, 0, 300);
+    const auto peer_closed = specter::describe_failure(
+        specter::Phase::FirstByte, specter::FailureCause::PeerClosed, 0, 300);
     CHECK(peer_closed.find("closed by peer") != std::string::npos);
     CHECK(peer_closed.find("timed out") == std::string::npos);
-    const auto reset = sifrprobe::describe_failure(
-        sifrprobe::Phase::FirstByte, sifrprobe::FailureCause::ConnectionReset, ECONNRESET, 300);
+    const auto reset = specter::describe_failure(
+        specter::Phase::FirstByte, specter::FailureCause::ConnectionReset, ECONNRESET, 300);
     CHECK(reset.find("reset") != std::string::npos);
     CHECK(reset.find("timed out") == std::string::npos);
-    for (const auto cause : {sifrprobe::FailureCause::Refused,
-                             sifrprobe::FailureCause::NetworkUnreachable,
-                             sifrprobe::FailureCause::HostUnreachable,
-                             sifrprobe::FailureCause::ConnectionReset,
-                             sifrprobe::FailureCause::PeerClosed,
-                             sifrprobe::FailureCause::TimedOut,
-                             sifrprobe::FailureCause::Other}) {
-        CHECK(std::strlen(sifrprobe::failure_cause_key(cause)) > 0);
-        CHECK(sifrprobe::describe_failure(sifrprobe::Phase::Connect, cause, ECONNREFUSED, 10) !=
+    for (const auto cause : {specter::FailureCause::Refused,
+                             specter::FailureCause::NetworkUnreachable,
+                             specter::FailureCause::HostUnreachable,
+                             specter::FailureCause::ConnectionReset,
+                             specter::FailureCause::PeerClosed,
+                             specter::FailureCause::TimedOut,
+                             specter::FailureCause::Other}) {
+        CHECK(std::strlen(specter::failure_cause_key(cause)) > 0);
+        CHECK(specter::describe_failure(specter::Phase::Connect, cause, ECONNREFUSED, 10) !=
               std::string());
-        CHECK(sifrprobe::describe_failure(sifrprobe::Phase::FirstByte, cause, ECONNREFUSED, 10) !=
+        CHECK(specter::describe_failure(specter::Phase::FirstByte, cause, ECONNREFUSED, 10) !=
               std::string());
     }
-    CHECK(sifrprobe::describe_failure(sifrprobe::Phase::Connect,
-                                      sifrprobe::FailureCause::None, 0, 10)
+    CHECK(specter::describe_failure(specter::Phase::Connect,
+                                      specter::FailureCause::None, 0, 10)
               .empty());
 }
 
@@ -417,7 +417,7 @@ void test_loopback_http_classification(const char* binary) {
         if (server > 0) {
             const std::string target = "127.0.0.1:" + std::to_string(port);
             const CliRun run = run_cli_capture_all(
-                binary, {"sifrprobe", target.c_str(), "-n", "1", "-t", "1500", "--http"});
+                binary, {"specter", target.c_str(), "-n", "1", "-t", "1500", "--http"});
             stop_loopback_server(server);
             CHECK(run.status == 1);
             CHECK(run.stdout_text.find("connected=1") != std::string::npos);
@@ -439,7 +439,7 @@ void test_loopback_http_classification(const char* binary) {
         if (server > 0) {
             const std::string target = "127.0.0.1:" + std::to_string(port);
             const CliRun run = run_cli_capture_all(
-                binary, {"sifrprobe", target.c_str(), "-n", "1", "-t", "1500", "--http"});
+                binary, {"specter", target.c_str(), "-n", "1", "-t", "1500", "--http"});
             stop_loopback_server(server);
             CHECK(run.status == 1);
             CHECK(run.stderr_text.find("reset") != std::string::npos);
@@ -456,7 +456,7 @@ void test_loopback_http_classification(const char* binary) {
         if (server > 0) {
             const std::string target = "127.0.0.1:" + std::to_string(port);
             const CliRun run = run_cli_capture_all(
-                binary, {"sifrprobe", target.c_str(), "-n", "1", "-t", "1500", "--http"});
+                binary, {"specter", target.c_str(), "-n", "1", "-t", "1500", "--http"});
             stop_loopback_server(server);
             CHECK(run.status == 1);
             CHECK(run.stderr_text.find("closed by peer") != std::string::npos);
@@ -476,7 +476,7 @@ void test_loopback_http_classification(const char* binary) {
         if (server > 0) {
             const std::string target = "127.0.0.1:" + std::to_string(port);
             const CliRun run = run_cli_capture_all(
-                binary, {"sifrprobe", target.c_str(), "-n", "3", "-t", "1500", "--http"});
+                binary, {"specter", target.c_str(), "-n", "3", "-t", "1500", "--http"});
             stop_loopback_server(server);
             CHECK(run.status == 1);
             CHECK(run.stdout_text.find("ok=2/3") != std::string::npos);
@@ -507,7 +507,7 @@ void test_loopback_http_classification(const char* binary) {
             const std::string target = "127.0.0.1:" + std::to_string(port);
             const auto started = std::chrono::steady_clock::now();
             const CliRun run = run_cli_capture_all(
-                binary, {"sifrprobe", target.c_str(), "-n", "1", "-t", "250", "--http"});
+                binary, {"specter", target.c_str(), "-n", "1", "-t", "250", "--http"});
             const auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(
                                      std::chrono::steady_clock::now() - started)
                                      .count();
@@ -573,12 +573,12 @@ int run_cli_capture_stderr(const std::string& binary, std::vector<const char*> a
 
 void test_cli(const char* binary) {
     section("cli: argument errors are exit code 2, before any network call");
-    CHECK(run_cli(binary, {"sifrprobe"}) == 2);
-    CHECK(run_cli(binary, {"sifrprobe", "example.com"}) == 2);  // no port
-    CHECK(run_cli(binary, {"sifrprobe", "127.0.0.1:1", "-n", "0"}) == 2);
-    CHECK(run_cli(binary, {"sifrprobe", "127.0.0.1:1", "--bogus"}) == 2);
-    CHECK(run_cli(binary, {"sifrprobe", "[::1"}) == 2);
-    CHECK(run_cli(binary, {"sifrprobe", "127.0.0.1:1", "-n", "1000001"}) == 2);
+    CHECK(run_cli(binary, {"specter"}) == 2);
+    CHECK(run_cli(binary, {"specter", "example.com"}) == 2);  // no port
+    CHECK(run_cli(binary, {"specter", "127.0.0.1:1", "-n", "0"}) == 2);
+    CHECK(run_cli(binary, {"specter", "127.0.0.1:1", "--bogus"}) == 2);
+    CHECK(run_cli(binary, {"specter", "[::1"}) == 2);
+    CHECK(run_cli(binary, {"specter", "127.0.0.1:1", "-n", "1000001"}) == 2);
 
     section("cli: a refused loopback connect is diagnosed, not silently zeroed");
     // 127.0.0.1:1 has no listener: the kernel answers the SYN with RST at once,
@@ -586,7 +586,7 @@ void test_cli(const char* binary) {
     // interface. -t 400 bounds the check if a local firewall drops the SYN.
     std::string stderr_text;
     const int status = run_cli_capture_stderr(
-        binary, {"sifrprobe", "127.0.0.1:1", "-n", "1", "-t", "400"}, stderr_text);
+        binary, {"specter", "127.0.0.1:1", "-n", "1", "-t", "400"}, stderr_text);
     CHECK(status == 1);  // ok != count is the documented failure exit
     const bool refused = stderr_text.find("connection refused") != std::string::npos;
     const bool timed_out = stderr_text.find("timed out") != std::string::npos;
@@ -601,7 +601,7 @@ void test_cli(const char* binary) {
 }  // namespace
 
 int main(int argc, char** argv) {
-    std::printf("sifrprobe verification harness\n");
+    std::printf("specter verification harness\n");
     test_stats();
     test_parse_positive();
     test_parse_target();
@@ -612,7 +612,7 @@ int main(int argc, char** argv) {
         test_cli(argv[1]);
         test_loopback_http_classification(argv[1]);
     } else {
-        std::printf("\n[cli] skipped: pass the sifrprobe binary path to enable\n");
+        std::printf("\n[cli] skipped: pass the specter binary path to enable\n");
     }
 
     std::printf("\n%d checks, %d failures\n", g_checks, g_failures);
