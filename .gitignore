@@ -1,4 +1,4 @@
-sifrprobe
-sifrprobe-sanitize
+specter
+specter-sanitize
 tests/verify
 tests/verify-sanitize
