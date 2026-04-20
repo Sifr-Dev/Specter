@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/negative-mark.svg" alt="Negative" width="64">
+<img src="assets/negative-mark.svg" alt="Negative mark" width="64">
 
 <img src="assets/banner.svg" alt="Specter — TCP and HTTP first-byte latency prober" width="100%">
 
@@ -16,143 +16,138 @@
   <img alt="CI" src="https://github.com/Sifr-Dev/Specter/actions/workflows/ci.yml/badge.svg">
 </p>
 
-[English](README.md) | [العربية](README.ar.md)
+<p align="center"><a href="README.ar.md">العربية</a> · <strong>English</strong></p>
 
 </div>
 
-> Specter opens a socket, waits for the answer, and reports what the wire
-> actually did — including the difference between a timeout, a reset, and a peer
-> that closed.
+Measure how fast a server answers. Specter opens a TCP connection, optionally
+sends an HTTP request, and reports min, median, p90, p99, max and mean times. It
+also tells you why a sample failed: refused, unreachable, reset, closed by the
+peer, or timed out.
 
-## What it is
+## Install
 
-Specter is a single-binary C++17 command-line prober. For each sample it measures
-TCP connect time, and with `--http` the time to the first byte of an HTTP
-response. Results are summarised as min/p50/p90/p99/max/mean, either as a human
-table or as JSON. It links only libc and the POSIX socket API: no libcurl, no TLS
-stack, no build system beyond `make`.
-
-The installed command is `specter`; the repository is `Sifr-Dev/Specter`.
-
-## Current capabilities
-
-- **TCP connect latency** over IPv4, IPv6 and hostnames resolved once per run
-  (`getaddrinfo` in `main.cpp`); bracketed IPv6 targets such as `[::1]:8080` are
-  parsed by `parse_target` in `probe.hpp`.
-- **HTTP first-byte latency** with a fixed HTTP/1.0 request and
-  `Connection: close` (`http_get_request`, `probe.hpp`).
-- **Percentile summary** using the nearest-order-statistic definition
-  `round(q · (n − 1))` (`summarize`, `stats.hpp`).
-- **Machine-readable output** with a stable JSON shape (`--json`), including
-  escaped target strings (`json_escape`, `probe.hpp`).
-- **Per-sample diagnostics** that name the failing phase and the actual cause —
-  refused, network/host unreachable, reset, peer close, deadline expiry
-  (`describe_failure`, `probe.hpp`).
-- **Bounded arguments** — `-n` is capped at 1,000,000 samples and invalid
-  arguments exit with code 2 before any network call (`main.cpp`).
-- **Non-zero exit on partial failure**, so a caller cannot mistake transport
-  connectivity for a completed request (`main.cpp`).
-- **No third-party dependencies** — `make` invokes only the C++ compiler.
-- **Deterministic test harness** of 193 checks, run natively and under
-  AddressSanitizer + UBSan (`tests/verify.cpp`).
-
-## Quick start
+No package yet. Build from source with a C++17 compiler and `make`:
 
 ```sh
 git clone https://github.com/Sifr-Dev/Specter.git
 cd Specter
 make
-./specter 127.0.0.1:8899 -n 20 --http
 ```
 
-A local server to probe against:
+The command is `./specter`. It needs only libc and POSIX sockets.
+
+## Quick start
+
+```console
+$ ./specter 127.0.0.1:8899 -n 20 --http
+specter 127.0.0.1:8899  ok=20/20 connected=20 first_byte_ok=20
+  connect    min 0.017  p50 0.020  p90 0.026  p99 0.072  max 0.072  mean 0.024 ms
+  first_byte min 0.053  p50 0.086  p90 0.118  p99 0.172  max 0.172  mean 0.088 ms
+```
+
+To try it against a local server:
 
 ```sh
 python3 -m http.server 8899 --bind 127.0.0.1 &
 ./specter 127.0.0.1:8899 -n 20 --http --json | jq .first_byte.p99
 ```
 
-The port is mandatory: `host:port`, or `[ipv6-address]:port`. A bare host is
-rejected with exit code 2.
-
-## Verification
-
-```sh
-make                # build
-make test           # 193 checks
-make test-sanitize  # same harness under ASan + UBSan
+```console
+$ ./specter 127.0.0.1:8899 -n 20 --http --json | jq .first_byte.p99
+0.125
 ```
 
-Observed on this machine (2025-01-06; AMD Ryzen 7 7435HS, Linux 7.3.4, GCC
-16.2.1):
+The port is required: `host:port`, or `[ipv6-address]:port`. A bare host is
+rejected with exit code 2:
 
-```text
+```console
+$ ./specter 127.0.0.1
+invalid target: 127.0.0.1
+$ echo $?
+2
+```
+
+## Options
+
+```console
+$ ./specter
+usage: specter host:port [-n COUNT] [-t TIMEOUT_MS] [--http] [--json]
+       specter [IPv6-address]:port ...
+```
+
+| Option | Meaning |
+|---|---|
+| `-n <count>` | Number of samples, at most 1,000,000 |
+| `-t <ms>` | Per-sample deadline in milliseconds, default 2000 |
+| `--http` | Also time the first byte of an HTTP response |
+| `--json` | Print JSON instead of a table |
+
+What it measures: TCP connect time per sample, and with `--http` the time to the
+first byte of the response to a fixed `GET /` sent as HTTP/1.0 with
+`Connection: close`. Hostnames are resolved once per run. IPv4 and IPv6 both
+work.
+
+Exit codes: non-zero when any sample fails, so a script cannot mistake a working
+connection for a completed request. Bad arguments exit 2 before any network call.
+
+```console
+$ ./specter 127.0.0.1:9999 -n 3 --http
+sample 1: connection refused
+sample 2: connection refused
+sample 3: connection refused
+specter 127.0.0.1:9999  ok=0/3 connected=0 first_byte_ok=0
+  connect    min 0.000  p50 0.000  p90 0.000  p99 0.000  max 0.000  mean 0.000 ms
+  first_byte min 0.000  p50 0.000  p90 0.000  p99 0.000  max 0.000  mean 0.000 ms
+$ echo $?
+1
+```
+
+## Limits
+
+- One target per run, and no concurrent samples.
+- HTTP is `GET /` over HTTP/1.0 only. No TLS, other methods or custom headers.
+- Times are wall clock around socket calls, not hardware timestamps.
+- DNS is resolved once, and the next address is only tried if the previous one
+  fails to connect.
+- No histogram, no CSV, and no interpolated percentiles; it uses the
+  nearest-rank rule.
+- The diagnostics tests need POSIX `fork`, so the harness targets Linux and
+  macOS.
+
+## What it does not do
+
+- No TLS handshake timing.
+- No concurrency flag.
+- No multi-target runs from a file.
+- No CSV or histogram output.
+- No configurable percentile set.
+
+## Testing
+
+```sh
+make
+make test
+make test-sanitize
+```
+
+```console
 $ make test
 193 checks, 0 failures
+
 $ make test-sanitize
 193 checks, 0 failures
 ```
 
-The harness covers argument and target parsing, JSON escaping, request framing,
-percentile statistics, and failure classification. The diagnostics cases drive
-the real binary over a loopback socket with a fork-based fixture server: peer
-FIN, abortive close (RST), one-byte answer, and a silent peer past the deadline.
-CI (`.github/workflows/ci.yml`) runs `make`, `make test` and
-`make test-sanitize`.
-
-## Architecture
-
-| File | Responsibility |
-|---|---|
-| `main.cpp` | CLI parsing, non-blocking connect/send/receive loop, output formatting |
-| `probe.hpp` | Pure target parsing, JSON escaping, HTTP request framing, failure classification |
-| `stats.hpp` | Percentile summary over a sample vector |
-| `tests/verify.cpp` | Deterministic assertions plus loopback fixture-server diagnostics |
-
-The network path uses `O_NONBLOCK` sockets, `poll`-style waits and an absolute
-deadline per sample; the pure parsing and classification logic lives in
-`probe.hpp` so it can be tested without opening a socket.
-
-## Benchmarks
-
-Loopback only — this measures the prober's own overhead plus the kernel's
-loopback path, not a real network.
-
-- **Hardware:** AMD Ryzen 7 7435HS (8C/16T), 15 GiB RAM, Linux 7.3.4-zen2 x86_64.
-- **Workload:** `python3 -m http.server 8899 --bind 127.0.0.1`, HTTP/1.0 GET.
-- **Sample size:** 20 sequential samples, default 2000 ms timeout.
-- **Methodology:** one run of `./specter 127.0.0.1:8899 -n 20 --http`; times in
-  milliseconds; no warm-up discarded.
-
-```text
-specter 127.0.0.1:8899  ok=20/20 connected=20 first_byte_ok=20
-  connect    min 0.027  p50 0.038  p90 0.060  p99 0.078  max 0.078  mean 0.040 ms
-  first_byte min 0.443  p50 1.448  p90 2.083  p99 4.507  max 4.507  mean 1.333 ms
-```
-
-Limitations: loopback numbers are dominated by process scheduling and the
-Python test server; they say nothing about wide-area latency. Samples are
-sequential, so there is no concurrency effect to measure.
-
-## Limitations
-
-- One target per invocation; no multi-target or concurrent sampling.
-- HTTP/1.0 GET to `/` only. No TLS, no other methods, no header control.
-- Timing is wall-clock around socket operations; it is not a kernel-bypass or
-  hardware-timestamp measurement.
-- DNS is resolved once per run; the next address is only tried if the previous
-  one fails to connect within the sample.
-- No histogram, CSV, or percentile interpolation beyond the nearest-rank rule.
-- The loopback diagnostics tests require POSIX `fork`; the harness is
-  Linux/macOS oriented.
-
-## Roadmap (NOT IMPLEMENTED)
-
-- TLS handshake timing (would require a TLS stack or a dlopen'd OpenSSL).
-- Concurrent in-flight samples behind a `-c` concurrency flag.
-- Multi-target runs from a file, with per-target exit aggregation.
-- CSV/histogram output and configurable percentile sets.
+193 checks cover argument and target parsing, JSON escaping, request framing,
+percentile statistics and failure classification. The diagnostics cases drive
+the real binary over a loopback socket against a fork-based fixture server: peer
+FIN, abortive close, a one-byte answer, and a silent peer past the deadline. CI
+runs the build, the checks and the same checks under AddressSanitizer and UBSan.
+The record is in [docs/verification.md](docs/verification.md), the files are
+mapped in [docs/architecture.md](docs/architecture.md) and the loopback timings
+are in [docs/benchmarks.md](docs/benchmarks.md).
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE).
