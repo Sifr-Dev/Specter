@@ -6,6 +6,14 @@
 
 # Specter
 
+```text
+ ████ ████  █████  ████ █████ █████ ████
+█     █   █ █     █       █   █     █   █
+ ███  ████  ████  █       █   ████  ████
+    █ █     █     █       █   █     █  █
+████  █     █████  ████   █   █████ █   █
+```
+
 **Zero-dependency TCP and HTTP first-byte latency prober in C++17.**
 
 <p>
@@ -37,25 +45,14 @@ make
 
 The command is `./specter`. It needs only libc and POSIX sockets.
 
-## Quick start
+## Run it
 
 ```console
+$ python3 -m http.server 8899 --bind 127.0.0.1 &
 $ ./specter 127.0.0.1:8899 -n 20 --http
 specter 127.0.0.1:8899  ok=20/20 connected=20 first_byte_ok=20
-  connect    min 0.017  p50 0.020  p90 0.026  p99 0.072  max 0.072  mean 0.024 ms
-  first_byte min 0.053  p50 0.086  p90 0.118  p99 0.172  max 0.172  mean 0.088 ms
-```
-
-To try it against a local server:
-
-```sh
-python3 -m http.server 8899 --bind 127.0.0.1 &
-./specter 127.0.0.1:8899 -n 20 --http --json | jq .first_byte.p99
-```
-
-```console
-$ ./specter 127.0.0.1:8899 -n 20 --http --json | jq .first_byte.p99
-0.125
+  connect    min 0.020  p50 0.036  p90 0.048  p99 0.073  max 0.073  mean 0.037 ms
+  first_byte min 0.374  p50 1.238  p90 2.075  p99 3.901  max 3.901  mean 1.431 ms
 ```
 
 The port is required: `host:port`, or `[ipv6-address]:port`. A bare host is
@@ -66,6 +63,13 @@ $ ./specter 127.0.0.1
 invalid target: 127.0.0.1
 $ echo $?
 2
+```
+
+Ask for JSON when a script needs the number instead of the table:
+
+```console
+$ ./specter 127.0.0.1:8899 -n 20 --http --json | jq .first_byte.p99
+2.203
 ```
 
 ## Options
