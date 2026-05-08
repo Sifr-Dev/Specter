@@ -6,6 +6,14 @@
 
 # Specter
 
+```text
+ ████ ████  █████  ████ █████ █████ ████
+█     █   █ █     █       █   █     █   █
+ ███  ████  ████  █       █   ████  ████
+    █ █     █     █       █   █     █  █
+████  █     █████  ████   █   █████ █   █
+```
+
 **أداة قياس زمن وصول TCP وزمن البايت الأول في HTTP، مكتوبة بـ C++17 وبلا أي اعتماديات خارجية.**
 
 <p>
@@ -39,25 +47,14 @@ make
 
 الأمر هو `./specter`، ولا يحتاج إلا إلى libc ومقابس POSIX.
 
-## البدء السريع
+## شغّله
 
 ```console
+$ python3 -m http.server 8899 --bind 127.0.0.1 &
 $ ./specter 127.0.0.1:8899 -n 20 --http
 specter 127.0.0.1:8899  ok=20/20 connected=20 first_byte_ok=20
-  connect    min 0.017  p50 0.020  p90 0.026  p99 0.072  max 0.072  mean 0.024 ms
-  first_byte min 0.053  p50 0.086  p90 0.118  p99 0.172  max 0.172  mean 0.088 ms
-```
-
-لتجربته على خادم محلي:
-
-```sh
-python3 -m http.server 8899 --bind 127.0.0.1 &
-./specter 127.0.0.1:8899 -n 20 --http --json | jq .first_byte.p99
-```
-
-```console
-$ ./specter 127.0.0.1:8899 -n 20 --http --json | jq .first_byte.p99
-0.125
+  connect    min 0.020  p50 0.036  p90 0.048  p99 0.073  max 0.073  mean 0.037 ms
+  first_byte min 0.374  p50 1.238  p90 2.075  p99 3.901  max 3.901  mean 1.431 ms
 ```
 
 المنفذ إلزامي: `host:port` أو `[ipv6-address]:port`. ويُرفض اسم المضيف وحده برمز
@@ -68,6 +65,13 @@ $ ./specter 127.0.0.1
 invalid target: 127.0.0.1
 $ echo $?
 2
+```
+
+اطلب JSON حين يحتاج السكربت إلى الرقم بدل الجدول:
+
+```console
+$ ./specter 127.0.0.1:8899 -n 20 --http --json | jq .first_byte.p99
+2.203
 ```
 
 ## الخيارات
