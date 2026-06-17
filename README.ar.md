@@ -144,8 +144,7 @@ $ make test-sanitize
 193 فحصًا تغطي تحليل الوسائط والأهداف، وتهريب JSON، وتأطير الطلب، وإحصاءات النسب
 المئوية، وتصنيف الأعطال. وتشغّل حالات التشخيص الملف التنفيذي نفسه عبر مقبس
 loopback أمام خادم تجريبي مبني على `fork`: إغلاق الطرف الآخر، وإغلاق فوري برمز
-RST، واستجابة من بايت واحد، وطرف صامت يتجاوز المهلة. ويشغّل CI البناء والفحوص
-والفحوص نفسها تحت AddressSanitizer وUBSan. السجل في
+RST، واستجابة من بايت واحد، وطرف صامت يتجاوز المهلة. ويشغّل CI البناء والفحوص، ثم الفحوص نفسها تحت AddressSanitizer وUBSan. السجل في
 [docs/verification.md](docs/verification.md)، والملفات في
 [docs/architecture.md](docs/architecture.md)، والأزمنة في
 [docs/benchmarks.md](docs/benchmarks.md).
