@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/negative-mark.svg" alt="Negative" width="64">
+<img src="assets/mark.svg" alt="Sifr" width="64">
 
 <img src="assets/banner.svg" alt="Specter: قياس زمن TCP والبايت الأول في HTTP" width="100%">
 
