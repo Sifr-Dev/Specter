@@ -57,7 +57,7 @@ using specter::parse_target;
 using specter::Target;
 
 void print_duration(const char* label, const specter::Percentiles& stats) {
-    std::printf("  %-10s min %.3f  p50 %.3f  p90 %.3f  p99 %.3f  max %.3f  mean %.3f ms\n",
+    std::printf("  %-12s min %.3f p50 %.3f p90 %.3f p99 %.3f max %.3f mean %.3f ms\n",
                 label, stats.min, stats.p50, stats.p90, stats.p99, stats.max, stats.mean);
 }
 
