@@ -1,0 +1,110 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        run: make
+
+      - name: Deterministic verification harness
+        run: make test
+
+      - name: Sanitizer-focused harness (ASan + UBSan)
+        run: make test-sanitize
+
+  build:
+    needs: verify
+    name: ${{ matrix.asset }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            asset: specter-linux-x86_64
+            cxx: g++
+            static: true
+            execute: true
+          - os: ubuntu-latest
+            asset: specter-linux-aarch64
+            cxx: aarch64-linux-gnu-g++
+            static: true
+            cross: true
+          - os: macos-15
+            asset: specter-macos-arm64
+            cxx: clang++
+            static: false
+            execute: true
+          - os: macos-15-intel
+            asset: specter-macos-x86_64
+            cxx: clang++
+            static: false
+            execute: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the aarch64 cross compiler
+        if: matrix.cross
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++-aarch64-linux-gnu
+
+      - name: Build
+        run: |
+          set -euo pipefail
+          flags=(-O2 -std=c++17 -Wall -Wextra)
+          if [ "${{ matrix.static }}" = "true" ]; then
+            flags+=(-static)
+          fi
+          "${{ matrix.cxx }}" "${flags[@]}" -s -o specter main.cpp
+          if [ "${{ matrix.static }}" = "true" ]; then
+            file specter | grep -q "statically linked"
+          fi
+          if [ "${{ matrix.execute }}" = "true" ]; then
+            ./specter 127.0.0.1:9999 -n 1 >/dev/null 2>&1 || test $? -eq 1
+          fi
+          mkdir -p dist
+          tar -czf "dist/${{ matrix.asset }}.tar.gz" specter
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: dist/${{ matrix.asset }}.tar.gz
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Write checksums
+        run: |
+          cd dist
+          sha256sum *.tar.gz > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Attach the archives to the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME}"
+          if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" \
+              --title "$tag" --generate-notes
+          fi
+          gh release upload "$tag" --repo "$GITHUB_REPOSITORY" \
+            dist/*.tar.gz dist/SHA256SUMS --clobber
