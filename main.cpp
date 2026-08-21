@@ -1,4 +1,4 @@
-// specter — zero-dependency TCP and HTTP first-byte latency prober.
+// specter: zero-dependency TCP and HTTP first-byte latency prober.
 //   specter host[:port] [-n COUNT] [-t TIMEOUT_MS] [--json] [--http]
 #include <algorithm>
 #include <cerrno>
@@ -45,8 +45,8 @@ struct ProbeResult {
     double first_byte_ms = 0.0;
     // The phase the sample failed in (meaningful only when ok is false) and the
     // cause the kernel or the peer actually delivered. Distinguishing
-    // "refused in 0.02 ms" from "no answer in 2000 ms" — and a peer close from
-    // a deadline expiry — is the point of the diagnostic.
+    // "refused in 0.02 ms" from "no answer in 2000 ms", and a peer close from
+    // a deadline expiry, is the point of the diagnostic.
     specter::Phase failed_phase = specter::Phase::Connect;
     specter::FailureCause cause = specter::FailureCause::None;
     int os_error = 0;
