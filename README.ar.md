@@ -1,8 +1,6 @@
 <div align="center">
 
-<img src="assets/mark.svg" alt="Sifr" width="64">
-
-<img src="assets/banner.svg" alt="Specter: قياس زمن TCP والبايت الأول في HTTP" width="100%">
+<p align="center"><img src="assets/brand/product.svg" alt="Specter" width="64" height="64"></p>
 
 # Specter
 
@@ -165,6 +163,8 @@ $ make test-sanitize
 ```
 
 تغطي الفحوص تحليل الأهداف والوسائط، وتهريب JSON، وتأطير طلب HTTP، وإحصاءات النسب المئوية، وتصنيف الأعطال. وتشغّل حالات التشخيص الملف التنفيذي نفسه عبر مقبس loopback أمام خادم تجريبي مبني على `fork`: إغلاق من الطرف الآخر، وإغلاق فوري برمز RST، واستجابة من بايت واحد، وطرف صامت يتجاوز المهلة. ويشغّل CI البناء والفحوص، ثم الفحوص نفسها تحت AddressSanitizer وUBSan. السجل في [docs/verification.md](docs/verification.md)، والتصميم في [docs/architecture.md](docs/architecture.md)، والحدود في [docs/limits.md](docs/limits.md).
+
+<p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="assets/brand/lockup-horizontal-light.svg"><img src="assets/brand/lockup-horizontal-dark.svg" alt="Sifr" width="240"></picture><br><sub><a href="https://sifr.is-a.dev/p/specter/">Specter</a> · part of <a href="https://sifr.is-a.dev">Sifr</a></sub></p>
 
 ## الترخيص
 
