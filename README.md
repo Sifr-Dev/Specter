@@ -1,8 +1,6 @@
 <div align="center">
 
-<img src="assets/mark.svg" alt="Sifr mark" width="64">
-
-<img src="assets/banner.svg" alt="Specter: TCP and HTTP first-byte latency prober" width="100%">
+<p align="center"><img src="assets/brand/product.svg" alt="Specter" width="64" height="64"></p>
 
 # Specter
 
@@ -209,6 +207,8 @@ AddressSanitizer and UBSan. The record is in
 [docs/verification.md](docs/verification.md), the design in
 [docs/architecture.md](docs/architecture.md), and the boundaries in
 [docs/limits.md](docs/limits.md).
+
+<p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="assets/brand/lockup-horizontal-light.svg"><img src="assets/brand/lockup-horizontal-dark.svg" alt="Sifr" width="240"></picture><br><sub><a href="https://sifr.is-a.dev/p/specter/">Specter</a> · part of <a href="https://sifr.is-a.dev">Sifr</a></sub></p>
 
 ## License
 
