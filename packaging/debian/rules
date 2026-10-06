@@ -1,0 +1,56 @@
+#!/usr/bin/make -f
+# Specter is a single translation unit with a hand-written Makefile, so there
+# is no autotools or CMake to drive and debhelper would only add a dependency.
+# This rules file uses dpkg-dev, g++ and make directly.
+
+CXX ?= g++
+# dpkg-buildflags yields the vendor hardening flags on Debian. Off Debian the
+# query returns nothing, so fall back to a plain optimised build.
+DEB_CXXFLAGS := $(shell dpkg-buildflags --get CXXFLAGS 2>/dev/null)
+DEB_CPPFLAGS := $(shell dpkg-buildflags --get CPPFLAGS 2>/dev/null)
+DEB_LDFLAGS := $(shell dpkg-buildflags --get LDFLAGS 2>/dev/null)
+CXXFLAGS ?= $(if $(strip $(DEB_CXXFLAGS)),$(DEB_CXXFLAGS),-O2)
+CPPFLAGS ?= $(DEB_CPPFLAGS)
+LDFLAGS ?= $(DEB_LDFLAGS)
+PKGDIR := debian/specter
+DOCDIR := $(PKGDIR)/usr/share/doc/specter
+
+%:
+	@echo "specter: unsupported debian/rules target '$@'" >&2
+	@exit 2
+
+build: build-arch
+build-arch:
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -std=c++17 -Wall -Wextra $(LDFLAGS) -o specter main.cpp
+	if ! echo " $(DEB_BUILD_OPTIONS) " | grep -q " nostrip "; then \
+		strip --strip-unneeded specter; \
+	fi
+
+clean:
+	rm -f specter
+	rm -rf $(PKGDIR)
+
+binary: binary-arch
+binary-arch: build-arch
+	install -d $(PKGDIR)/DEBIAN $(PKGDIR)/usr/bin $(DOCDIR)
+	install -m 0755 specter $(PKGDIR)/usr/bin/specter
+	install -m 0644 README.md $(DOCDIR)/README.md
+	install -m 0644 debian/copyright $(DOCDIR)/copyright
+	gzip -9n -c debian/changelog > $(DOCDIR)/changelog.Debian.gz
+	chmod 0644 $(DOCDIR)/changelog.Debian.gz
+	# dpkg-shlibdeps reads the Debian shlibs/symbols database, which only
+	# exists on a Debian-derived host. Elsewhere fall back to the floors this
+	# binary actually needs (GLIBC_2.34, GLIBCXX_3.4.21) so the resulting
+	# control file stays correct instead of carrying an empty substvar.
+	if dpkg-shlibdeps -Tdebian/specter.substvars -O $(PKGDIR)/usr/bin/specter 2>/dev/null; then \
+		:; \
+	else \
+		echo "specter: no Debian shlibs database; using explicit runtime dependencies" >&2; \
+		echo "shlibs:Depends=libc6 (>= 2.34), libstdc++6 (>= 5.2), libgcc-s1 (>= 3.0)" \
+			> debian/specter.substvars; \
+	fi
+	dpkg-gencontrol -pspecter -P$(PKGDIR) -Tdebian/specter.substvars
+	cd $(PKGDIR) && find usr -type f | sort | xargs md5sum > DEBIAN/md5sums
+	dpkg-deb --build --root-owner-group $(PKGDIR) ..
+
+.PHONY: build build-arch clean binary binary-arch

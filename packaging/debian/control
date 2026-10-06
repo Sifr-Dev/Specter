@@ -1,0 +1,27 @@
+Source: specter
+Section: net
+Priority: optional
+Maintainer: Mohamed Salahi <264395179+mohamedsalahi@users.noreply.github.com>
+Build-Depends: g++ (>= 4:7), make, dpkg-dev (>= 1.19.0)
+Standards-Version: 4.6.2
+Rules-Requires-Root: no
+Homepage: https://github.com/Sifr-Dev/Specter
+Vcs-Git: https://github.com/Sifr-Dev/Specter.git
+Vcs-Browser: https://github.com/Sifr-Dev/Specter
+
+Package: specter
+Architecture: any
+Depends: ${shlibs:Depends}
+Description: zero-dependency TCP and HTTP first-byte latency prober
+ Specter opens one TCP connection at a time and reports how long the
+ connect took and, with --http, how long the server took to send the
+ first byte of its response to a fixed GET /.
+ .
+ Over the samples it reports min, median, p90, p99, max and mean, and
+ when a sample fails it names the phase and the cause: refused, network
+ unreachable, host unreachable, reset by the peer, closed by the peer or
+ timed out.
+ .
+ It times connection setup, not a page load. It does not negotiate TLS,
+ download a body or generate load, and its numbers are wall-clock
+ measurements around socket calls, not packet timestamps.
