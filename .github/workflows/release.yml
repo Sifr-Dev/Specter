@@ -68,6 +68,7 @@ jobs:
             file specter | grep -q "statically linked"
           fi
           if [ "${{ matrix.execute }}" = "true" ]; then
+            ./specter --version | grep -qx "specter ${GITHUB_REF_NAME#v}"
             ./specter 127.0.0.1:9999 -n 1 >/dev/null 2>&1 || test $? -eq 1
           fi
           mkdir -p dist
