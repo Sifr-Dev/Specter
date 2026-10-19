@@ -4,7 +4,7 @@
 
 ```console
 $ make
-g++ -O2 -std=c++17 -Wall -Wextra -o specter main.cpp
+g++ -DSPECTER_VERSION='"0.1.1"' -O2 -std=c++17 -Wall -Wextra -o specter main.cpp
 $ make test
 193 checks, 0 failures
 $ make test-sanitize

@@ -17,6 +17,7 @@
 <p>
   <img alt="C++17" src="https://img.shields.io/badge/C%2B%2B-17-00599C?style=for-the-badge&logo=cplusplus&logoColor=white&labelColor=05070a">
   <img alt="Build: make" src="https://img.shields.io/badge/BUILD-MAKE-c8cdd7?style=for-the-badge&labelColor=05070a">
+  <img alt="Version 0.1.1" src="https://img.shields.io/badge/VERSION-0.1.1-c8cdd7?style=for-the-badge&labelColor=05070a">
   <img alt="Checks: 193 passing" src="https://img.shields.io/badge/CHECKS-193_PASSING-39c5cf?style=for-the-badge&labelColor=05070a">
   <img alt="License MIT" src="https://img.shields.io/badge/LICENSE-MIT-2ea043?style=for-the-badge&labelColor=05070a">
   <img alt="CI" src="https://github.com/Sifr-Dev/Specter/actions/workflows/ci.yml/badge.svg">
@@ -46,7 +47,8 @@ git clone https://github.com/Sifr-Dev/Specter.git
 cd Specter && make
 ```
 
-The build writes `./specter`. Each tagged release also carries prebuilt
+The build writes `./specter`; `./specter --version` prints `specter 0.1.1`, the
+current release. Each tagged release also carries prebuilt
 archives on the [Releases](https://github.com/Sifr-Dev/Specter/releases) page:
 
 | Archive | Platform | Linking |
@@ -117,6 +119,7 @@ $ ./specter 127.0.0.1:8899 -n 5 --http --json | jq -c .
 $ ./specter
 usage: specter host:port [-n COUNT] [-t TIMEOUT_MS] [--http] [--json]
        specter [IPv6-address]:port ...
+       specter --version
 ```
 
 | Option | Meaning |
@@ -125,6 +128,7 @@ usage: specter host:port [-n COUNT] [-t TIMEOUT_MS] [--http] [--json]
 | `-t <ms>` | Per-sample deadline in milliseconds, default 2000 |
 | `--http` | Also time the first byte of an HTTP response |
 | `--json` | Print JSON instead of a table |
+| `--version` | Print `specter 0.1.1` and exit |
 
 ## What it measures
 
