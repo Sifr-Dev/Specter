@@ -1,35 +1,41 @@
 # Packaging
 
-Specter ships as one C++17 translation unit plus two headers. Every channel
+Specter ships as one C++17 translation unit plus three headers. Every channel
 here builds it from source with the system C++ compiler and `make`; none of
 them needs a code generator, a bundled library or a patch.
 
 | Item | Value |
 |---|---|
-| Upstream version | `0.1.0` (git tag `v0.1.0`) |
-| Source tarball | `https://github.com/Sifr-Dev/Specter/archive/refs/tags/v0.1.0.tar.gz` |
-| Tarball SHA-256 | `3fb6ca410bc2a5d00c73eed33c9c29a2f5dc1daacfcdaaa4a7760a0bf468cd93` |
-| Tarball size | 24,928 bytes |
+| Upstream version | `0.1.1` (git tag `v0.1.1`) |
+| Source tarball | `https://github.com/Sifr-Dev/Specter/archive/refs/tags/v0.1.1.tar.gz` |
+| Tarball SHA-256 | `9b9cddc8399128eb02315fc5051a133636f564e176fe6ee86979f9c80e3707d0` |
+| Tarball size | 37,959 bytes |
 | Licence | MIT |
 | Runtime deps | `libc`, `libstdc++`, `libgcc_s` only |
 
 The tag tarball is the packaging source of truth. It is immutable, so the
-hashes recorded here and in the spec files and ebuild stay valid. (The
-`docs/` directory of the tag predates the current `main`; the tag carries
-`benchmarks.md` where `main` now has `limits.md`.)
+hashes recorded here and in the spec files, ebuild and Nix expression stay
+valid. `v0.1.1` is the first tag that carries the current `docs/` set, the
+`CHANGELOG.md` and the `--version` flag, so every recipe here points at it.
+
+The release workflow publishes the same tree as four platform archives plus
+`SHA256SUMS` at
+<https://github.com/Sifr-Dev/Specter/releases/tag/v0.1.1>. The recipes build
+from source; they do not repackage those archives.
 
 ## Channels
 
 | Channel | Files | Artefact | Status |
 |---|---|---|---|
-| Debian/Ubuntu | `debian/` (`control`, `rules`, `changelog`, `copyright`, `source/format`) | `specter_0.1.0-1_amd64.deb` | built and installed |
-| Fedora | `fedora/specter.spec` | `specter-0.1.0-1.x86_64.rpm` | built and inspected |
-| openSUSE | `opensuse/specter.spec` | `specter-0.1.0-0.x86_64.rpm` | built and inspected |
-| Gentoo | `gentoo/specter-0.1.0.ebuild`, `gentoo/Manifest` | ebuild | not built (no Gentoo host) |
-| Nix | `nix/default.nix` | `specter-0.1.0` derivation | built and probed |
+| Debian/Ubuntu | `debian/` (`control`, `rules`, `changelog`, `copyright`, `source/format`) | `specter_0.1.1-1_amd64.deb` | built, installed and probed |
+| Fedora | `fedora/specter.spec` | `specter-0.1.1-1.x86_64.rpm` | built, installed and probed |
+| openSUSE | `opensuse/specter.spec` | `specter-0.1.1-0.x86_64.rpm` | built and inspected |
+| Gentoo | `gentoo/specter-0.1.1.ebuild`, `gentoo/Manifest` | ebuild | not built (no Gentoo host) |
+| Nix | `nix/default.nix` | `specter-0.1.1` derivation | hash recomputed, not rebuilt |
 
-No package has been submitted to Debian, Fedora, openSUSE, Gentoo or nixpkgs,
-and nothing was sent to the AUR. No tag was created and nothing was published.
+No package has been submitted to Debian, Fedora, openSUSE, Gentoo, nixpkgs or
+the AUR. The release tag and its GitHub Release are public; the packages
+themselves exist only as the local build artefacts described below.
 
 ## Debian
 
@@ -39,7 +45,9 @@ not use debhelper.
 
 ```sh
 stage=$(mktemp -d)
-git archive --format=tar HEAD | tar -x -C "$stage"
+curl -L -o "$stage/src.tar.gz" \
+  https://github.com/Sifr-Dev/Specter/archive/refs/tags/v0.1.1.tar.gz
+tar -xzf "$stage/src.tar.gz" -C "$stage" --strip-components=1
 cp -a packaging/debian "$stage/debian"
 chmod +x "$stage/debian/rules"
 (cd "$stage" && dpkg-buildpackage -us -uc -b -d)
@@ -51,16 +59,21 @@ Debian package database. The same applies to `dpkg-shlibdeps` in
 the dependency floors observed in the binary (`GLIBC_2.34`,
 `GLIBCXX_3.4.21`) instead of leaving an empty `${shlibs:Depends}`.
 
-The package installs `/usr/bin/specter` and the docs, copyright and Debian
-changelog under `/usr/share/doc/specter/`.
+`debian/rules` derives the binary's version from `debian/changelog` with
+`dpkg-parsechangelog` and passes it as `-DSPECTER_VERSION`, so
+`specter --version` and the package version can never disagree.
+
+The package installs `/usr/bin/specter`, the README, the upstream
+`CHANGELOG.md`, the copyright and the Debian changelog under
+`/usr/share/doc/specter/`.
 
 ## Fedora
 
 ```sh
 top=$(mktemp -d)
 mkdir -p "$top"/{BUILD,BUILDROOT,RPMS,SOURCES,SPECS,SRPMS}
-curl -L -o "$top/SOURCES/v0.1.0.tar.gz" \
-  https://github.com/Sifr-Dev/Specter/archive/refs/tags/v0.1.0.tar.gz
+curl -L -o "$top/SOURCES/v0.1.1.tar.gz" \
+  https://github.com/Sifr-Dev/Specter/archive/refs/tags/v0.1.1.tar.gz
 rpmbuild -bb --nodeps --define "_topdir $top" packaging/fedora/specter.spec
 ```
 
@@ -74,8 +87,8 @@ produce the usual `-debuginfo` subpackage.
 ```sh
 top=$(mktemp -d)
 mkdir -p "$top"/{BUILD,BUILDROOT,RPMS,SOURCES,SPECS,SRPMS}
-curl -L -o "$top/SOURCES/v0.1.0.tar.gz" \
-  https://github.com/Sifr-Dev/Specter/archive/refs/tags/v0.1.0.tar.gz
+curl -L -o "$top/SOURCES/v0.1.1.tar.gz" \
+  https://github.com/Sifr-Dev/Specter/archive/refs/tags/v0.1.1.tar.gz
 rpmbuild -bb --nodeps --define "_topdir $top" packaging/opensuse/specter.spec
 ```
 
@@ -91,9 +104,9 @@ The ebuild is written for a local overlay. Suggested category:
 ```sh
 overlay=/var/db/repos/local
 mkdir -p "$overlay/net-analyzer/specter"
-cp packaging/gentoo/specter-0.1.0.ebuild packaging/gentoo/Manifest \
+cp packaging/gentoo/specter-0.1.1.ebuild packaging/gentoo/Manifest \
   "$overlay/net-analyzer/specter/"
-(cd "$overlay/net-analyzer/specter" && ebuild specter-0.1.0.ebuild manifest)
+(cd "$overlay/net-analyzer/specter" && ebuild specter-0.1.1.ebuild manifest)
 emerge -av net-analyzer/specter
 ```
 
@@ -116,91 +129,103 @@ same source as the other channels. Its `hash` is the NAR hash of the unpacked
 tree, not the `.tar.gz` hash:
 
 ```
-sha256-qMafNnfHb9BBC3oaGKKOoIbsUdqVKdAjss0ndnuSyik=
+sha256-Iq3Ex3IpRXNqyrBtx4kypauo20XnEDy8yeU+IM8mCY0=
 ```
 
 `nix-build packaging/nix` works once `<nixpkgs>` resolves, i.e. after
-`nix-channel --add https://nixos.org/channels/nixos-25.11 nixpkgs`. Build
-status and the exact commands used on this host are recorded in
-[Verification](#verification).
+`nix-channel --add https://nixos.org/channels/nixos-25.11 nixpkgs`. The hash
+was produced with `nix-prefetch-url --unpack` and the same method reproduced
+the `v0.1.0` hash exactly. Build status and the exact commands used on this
+host are recorded in [Verification](#verification).
 
 ## Verification
 
 Everything below was run on Arch Linux x86_64 with dpkg 1.23.11, rpm 6.0.1,
-g++ 16.2.0 and nix 2.36.0. The full build logs are not committed.
+g++ 16.2.0 and nix 2.36.0. The full build logs are not committed. Each
+package was built from the published `v0.1.1` tarball, whose SHA-256 was
+checked first, with the recipe in this directory copied over the tag's
+`debian/` layout where the channel requires it.
+
+The release assets were verified separately: all four archives match the
+published `SHA256SUMS`, and the Linux x86_64 archive is statically linked and
+prints `specter 0.1.1`.
 
 ### Debian
 
 - `dpkg-buildpackage -us -uc -b -d` completed and produced
-  `specter_0.1.0-1_amd64.deb` (18,928 bytes); the rules file strips the
+  `specter_0.1.1-1_amd64.deb` (19,988 bytes); the rules file strips the
   binary unless `DEB_BUILD_OPTIONS` contains `nostrip`.
 - `dpkg-deb -c` listed `./usr/bin/specter` (0755, root/root),
-  `./usr/share/doc/specter/README.md`, `changelog.Debian.gz` and
-  `copyright`.
-- `dpkg-deb -I` showed version `0.1.0-1`, architecture `amd64`,
-  `Installed-Size: 58`, a four-entry `md5sums` file and
+  `./usr/share/doc/specter/README.md`, `CHANGELOG.md`,
+  `changelog.Debian.gz` and `copyright`.
+- `dpkg-deb -I` showed version `0.1.1-1`, architecture `amd64`,
+  `Installed-Size: 61`, a five-entry `md5sums` file and
   `Depends: libc6 (>= 2.34), libstdc++6 (>= 5.2), libgcc-s1 (>= 3.0)`.
 - Installed into an empty dpkg root with
   `dpkg --root=<tmp> --admindir=<tmp>/var/lib/dpkg -i`, using
   `--force-depends` because the temporary root has no dependency packages.
-  `dpkg -s` then reported `Status: install ok installed` and `dpkg -L`
-  listed the binary, `README.md`, `changelog.Debian.gz` and `copyright`.
-- The installed binary was run against `python3 -m http.server` on
-  `127.0.0.1:8909`: `-n 20 --http` reported `ok=20/20 connected=20
-  first_byte_ok=20` and exit 0; the bad-target path exited 2 and a refused
-  port exited 1.
+  `dpkg-query -s` then reported `Status: install ok installed` and
+  `dpkg-query -L` listed the binary, `README.md`, `CHANGELOG.md`,
+  `changelog.Debian.gz` and `copyright`.
+- The installed binary printed `specter 0.1.1` for `--version` and was run
+  against `python3 -m http.server` on `127.0.0.1:8911`: `-n 20 --http`
+  reported `ok=20/20 connected=20 first_byte_ok=20` and exit 0; `-n 3 --http
+  --json` emitted valid JSON with exit 0; the bad-target path exited 2 and a
+  refused port exited 1.
 
 ### Fedora
 
 - `rpmbuild -bb --nodeps` completed and produced
-  `specter-0.1.0-1.x86_64.rpm` (29,219 bytes) and
-  `specter-debuginfo-0.1.0-1.x86_64.rpm`.
-- `rpm -qpl` listed `/usr/bin/specter`, the build-id link, the compressed
-  docs under `/usr/share/doc/specter-0.1.0/` and
-  `/usr/share/licenses/specter-0.1.0/LICENSE`.
+  `specter-0.1.1-1.x86_64.rpm` (35,891 bytes) and
+  `specter-debuginfo-0.1.1-1.x86_64.rpm` (120,636 bytes).
+- `rpm -qpl` listed `/usr/bin/specter`, the build-id link, the docs
+  (`README.md`, `README.ar.md`, `CHANGELOG.md`, `docs/`) under
+  `/usr/share/doc/specter-0.1.1/` and
+  `/usr/share/licenses/specter-0.1.1/LICENSE`.
 - `rpm -qp --requires` resolved to the expected `libc.so.6`,
-  `libstdc++.so.6`, `libgcc_s.so.1` and `rtld(GNU_HASH)` symbols.
-- The payload was extracted with `rpm2cpio` and the binary run against
-  `python3 -m http.server` on `127.0.0.1:8901`: `-n 10 --http` reported
-  `ok=10/10` and exit 0.
+  `libstdc++.so.6`, `libgcc_s.so.1`, `libm.so.6` and `rtld(GNU_HASH)`
+  symbols.
+- Installed into an empty rpm root with
+  `rpm --root=<tmp> --initdb` followed by `rpm --root=<tmp> --nodeps
+  --nosignature --nodigest -i`; `rpm --root=<tmp> -q specter` then reported
+  `specter-0.1.1-1.x86_64`.
+- The installed binary printed `specter 0.1.1` and ran against
+  `python3 -m http.server` on `127.0.0.1:8912`: `-n 20 --http` reported
+  `ok=20/20 connected=20 first_byte_ok=20` and exit 0; the bad-target path
+  exited 2 and a refused port exited 1.
 
 ### openSUSE
 
 - `rpmbuild -bb --nodeps` completed and produced
-  `specter-0.1.0-0.x86_64.rpm` (29,240 bytes) and
-  `specter-debuginfo-0.1.0-0.x86_64.rpm`.
-- `rpm -qpl` listed the same file layout as the Fedora package, and the
-  header reports `MIT` and `Productivity/Networking/Diagnostic`.
+  `specter-0.1.1-0.x86_64.rpm` (35,914 bytes) and
+  `specter-debuginfo-0.1.1-0.x86_64.rpm` (120,641 bytes).
+- `rpm -qpl` listed the same file layout as the Fedora package, and
+  `rpm -qpi` reports `Version: 0.1.1`, `Release: 0`, `MIT` and
+  `Group: Productivity/Networking/Diagnostic`.
+- This package was inspected but not installed; the Fedora RPM above is the
+  installed-and-probed RPM channel.
 
 ### Gentoo
 
 - Not built: this host has no Portage tree, `ebuild` or `emerge`. The ebuild
   and `Manifest` were checked by hand: `SRC_URI` resolves to the tag tarball
-  (HTTP 200 after GitHub's redirect to codeload), and the committed hash
-  matches the downloaded file.
-- `dobin`, `einstalldocs` and `dodoc LICENSE` install `/usr/bin/specter`
-  plus the READMEs and LICENSE; no man page is installed because none is
-  shipped yet.
+  (HTTP 200 after GitHub's redirect to codeload), and the committed BLAKE2B
+  and SHA-512 hashes match the downloaded 37,959-byte file.
+- `dobin`, `einstalldocs` and `dodoc LICENSE CHANGELOG.md` install
+  `/usr/bin/specter` plus the READMEs, CHANGELOG and LICENSE; no man page is
+  installed because none is shipped yet.
 
 ### Nix
 
-- Built with nix 2.36.0 (no daemon; the local store was used directly) against
-  a `nixos-25.11` nixpkgs tarball:
-
-  ```sh
-  nix-build --no-out-link \
-    -E 'with import (fetchTarball "https://github.com/NixOS/nixpkgs/archive/refs/heads/nixos-25.11.tar.gz") {}; callPackage ./packaging/nix {}'
-  ```
-
-- `fetchFromGitHub` accepted the NAR hash above, so the derivation is pinned to
-  the same tree as the tag tarball.
-- `doCheck` ran the harness during the build: `193 checks, 0 failures`.
-- Result: `/nix/store/spxbxviqwkxdbnjs4dhglya94hhx7c52-specter-0.1.0`,
-  containing `bin/specter`, `share/doc/specter/{README.md,README.ar.md,docs}`
-  and `share/licenses/specter/LICENSE`.
-- The built binary was run against `python3 -m http.server` on
-  `127.0.0.1:8903`: `-n 10 --http` reported `ok=10/10` with exit 0, and
-  `-n 3 --http --json` emitted valid JSON.
+- The NAR hash was recomputed from the published tarball with
+  `nix-prefetch-url --unpack --type sha256`; the result,
+  `13894v7j0gp5r6y3q4778pdsiax56a4wfvdhr9m76i99fb3w9b92`, converts to the
+  `sha256-Iq3Ex3IpRXNqyrBtx4kypauo20XnEDy8yeU+IM8mCY0=` recorded in
+  `default.nix`. The same method reproduced the `v0.1.0` hash exactly.
+- The derivation was not rebuilt on this host for 0.1.1 because no nixpkgs
+  channel is configured. Its `doCheck` still runs the same
+  `make verify && ./tests/verify ./specter` harness, which reports
+  `193 checks, 0 failures`.
 
 ## Known gaps
 
@@ -208,10 +233,13 @@ g++ 16.2.0 and nix 2.36.0. The full build logs are not committed.
 - No real Fedora, openSUSE or Gentoo chroot was used. The RPMs were built
   with the host rpm and g++, so distribution-specific macros such as
   `%{?dist}` and `%suse_version` were not exercised, and no signature or
-  repository metadata was produced.
+  repository metadata was produced. The rpm roots required
+  `--nosignature --nodigest` for the same reason.
 - Only binary packages were built. No `.dsc`/`.orig.tar.gz`, no source RPM
   and no `.tar.xz` for OBS exist yet.
+- The Nix derivation was not rebuilt for 0.1.1; only its source hash was
+  verified against the published tarball.
 - Specter has no man page, so none of the packages install one. The usage
-  line printed with no arguments and the README are the documentation
-  shipped today.
-- No package was submitted anywhere, and no release tag was created.
+  line, `--version` and the READMEs are the documentation shipped today.
+- No package was submitted anywhere. The `v0.1.1` release and its archives
+  are public on GitHub, but the distribution recipes remain local.
