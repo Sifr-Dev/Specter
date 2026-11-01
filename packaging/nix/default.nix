@@ -14,15 +14,15 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "specter";
-  version = "0.1.0";
+  version = "0.1.1";
 
   src = fetchFromGitHub {
     owner = "Sifr-Dev";
     repo = "Specter";
     tag = "v${finalAttrs.version}";
-    # NAR hash of the unpacked v0.1.0 tag tarball (sha256 of the .tar.gz is
-    # 3fb6ca410bc2a5d00c73eed33c9c29a2f5dc1daacfcdaaa4a7760a0bf468cd93).
-    hash = "sha256-qMafNnfHb9BBC3oaGKKOoIbsUdqVKdAjss0ndnuSyik=";
+    # NAR hash of the unpacked v0.1.1 tag tarball (sha256 of the .tar.gz is
+    # 9b9cddc8399128eb02315fc5051a133636f564e176fe6ee86979f9c80e3707d0).
+    hash = "sha256-Iq3Ex3IpRXNqyrBtx4kypauo20XnEDy8yeU+IM8mCY0=";
   };
 
   strictDeps = true;
@@ -45,6 +45,7 @@ stdenv.mkDerivation (finalAttrs: {
     install -Dm755 specter $out/bin/specter
     install -Dm644 README.md $out/share/doc/specter/README.md
     install -Dm644 README.ar.md $out/share/doc/specter/README.ar.md
+    install -Dm644 CHANGELOG.md $out/share/doc/specter/CHANGELOG.md
     install -Dm644 LICENSE $out/share/licenses/specter/LICENSE
     install -d $out/share/doc/specter/docs
     install -m644 docs/*.md $out/share/doc/specter/docs/

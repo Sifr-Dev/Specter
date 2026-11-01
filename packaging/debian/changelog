@@ -1,3 +1,11 @@
+specter (0.1.1-1) unstable; urgency=medium
+
+  * New upstream release, built from tag v0.1.1.
+  * The binary reports its version through `specter --version`.
+  * Ship the current README and the release changelog.
+
+ -- Mohamed Salahi <264395179+mohamedsalahi@users.noreply.github.com>  Thu, 03 Dec 2026 02:14:21 +0200
+
 specter (0.1.0-1) unstable; urgency=medium
 
   * Initial Debian packaging, built from upstream tag v0.1.0.

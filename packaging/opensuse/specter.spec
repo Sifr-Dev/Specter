@@ -6,7 +6,7 @@
 #
 
 Name:           specter
-Version:        0.1.0
+Version:        0.1.1
 Release:        0
 Summary:        Zero-dependency TCP and HTTP first-byte latency prober
 
@@ -15,7 +15,7 @@ Group:          Productivity/Networking/Diagnostic
 URL:            https://github.com/Sifr-Dev/Specter
 Source0:        %{url}/archive/refs/tags/v%{version}.tar.gz
 # sha256 of Source0 (GitHub tag tarball):
-# 3fb6ca410bc2a5d00c73eed33c9c29a2f5dc1daacfcdaaa4a7760a0bf468cd93
+# 9b9cddc8399128eb02315fc5051a133636f564e176fe6ee86979f9c80e3707d0
 
 BuildRequires:  gcc-c++
 BuildRequires:  make
@@ -46,9 +46,11 @@ install -Dpm 0755 specter %{buildroot}%{_bindir}/specter
 
 %files
 %license LICENSE
-%doc README.md README.ar.md docs
+%doc README.md README.ar.md CHANGELOG.md docs
 %{_bindir}/specter
 
 %changelog
+* Thu Dec 03 2026 Mohamed Salahi <264395179+mohamedsalahi@users.noreply.github.com> - 0.1.1-0
+- New upstream release 0.1.1 from tag v0.1.1
 * Thu Dec 03 2026 Mohamed Salahi <264395179+mohamedsalahi@users.noreply.github.com> - 0.1.0-0
 - Initial openSUSE package from upstream tag v0.1.0
