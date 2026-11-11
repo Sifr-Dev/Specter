@@ -1,5 +1,7 @@
 # Verification
 
+**English** | [العربية](ar/verification.md)
+
 ## Gates
 
 ```console

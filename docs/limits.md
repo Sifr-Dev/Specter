@@ -1,5 +1,7 @@
 # Limits
 
+**English** | [العربية](ar/limits.md)
+
 Specter answers one question: how long does this target take to accept a
 connection, and with `--http`, how long does it take to send one byte back. The
 boundaries below follow from that design.

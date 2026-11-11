@@ -1,5 +1,7 @@
 # Architecture
 
+**English** | [العربية](ar/architecture.md)
+
 Specter is four files and one dependency-free link step.
 
 | File | Responsibility |

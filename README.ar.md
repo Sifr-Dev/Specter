@@ -165,7 +165,7 @@ $ make test-sanitize
 193 checks, 0 failures
 ```
 
-تغطي الفحوص تحليل الأهداف والوسائط، وتهريب JSON، وتأطير طلب HTTP، وإحصاءات النسب المئوية، وتصنيف الأعطال. وتشغّل حالات التشخيص الملف التنفيذي نفسه عبر مقبس loopback أمام خادم تجريبي مبني على `fork`: إغلاق من الطرف الآخر، وإغلاق فوري برمز RST، واستجابة من بايت واحد، وطرف صامت يتجاوز المهلة. ويشغّل CI البناء والفحوص، ثم الفحوص نفسها تحت AddressSanitizer وUBSan. السجل في [docs/verification.md](docs/verification.md)، والتصميم في [docs/architecture.md](docs/architecture.md)، والحدود في [docs/limits.md](docs/limits.md).
+تغطي الفحوص تحليل الأهداف والوسائط، وتهريب JSON، وتأطير طلب HTTP، وإحصاءات النسب المئوية، وتصنيف الأعطال. وتشغّل حالات التشخيص الملف التنفيذي نفسه عبر مقبس loopback أمام خادم تجريبي مبني على `fork`: إغلاق من الطرف الآخر، وإغلاق فوري برمز RST، واستجابة من بايت واحد، وطرف صامت يتجاوز المهلة. ويشغّل CI البناء والفحوص، ثم الفحوص نفسها تحت AddressSanitizer وUBSan. السجل في [docs/verification.md](docs/verification.md)، والتصميم في [docs/architecture.md](docs/architecture.md)، والحدود في [docs/limits.md](docs/limits.md). والنسخة العربية من هذه الصفحات في [docs/ar/](docs/ar/).
 
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="assets/brand/lockup-horizontal-light.svg"><img src="assets/brand/lockup-horizontal-dark.svg" alt="Sifr" width="240"></picture><br><sub><a href="https://sifr.is-a.dev/p/specter/">Specter</a> · part of <a href="https://sifr.is-a.dev">Sifr</a></sub></p>
 
