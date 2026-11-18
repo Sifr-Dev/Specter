@@ -1,7 +1,7 @@
 Source: specter
 Section: net
 Priority: optional
-Maintainer: Mohamed Salahi <264395179+mohamedsalahi@users.noreply.github.com>
+Maintainer: Mohamed Salahy <264395179+mohamedsalahi@users.noreply.github.com>
 Build-Depends: g++ (>= 4:7), make, dpkg-dev (>= 1.19.0)
 Standards-Version: 4.6.2
 Rules-Requires-Root: no
