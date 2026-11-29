@@ -203,13 +203,15 @@ specter 127.0.0.1:8899  ok=20/20 connected=20 first_byte_ok=20
 </div>
 
 ```sh
-make                # بناء الثنائي
-make test           # 193 فحصًا
-make test-sanitize  # نفس الحزمة تحت ASan + UBSan
-make clean          # حذف النواتج
+make                # build
+make test           # 193 checks
+make test-sanitize  # same harness under ASan + UBSan
+make clean
 ```
 
 <div dir="rtl">
+
+و`make clean` يحذف النواتج.
 
 ### نتائج التحقق
 
