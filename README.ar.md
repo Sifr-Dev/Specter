@@ -63,43 +63,63 @@ libc وواجهة مقابس POSIX: بلا libcurl، وبلا حزمة TLS، و�
 
 ## التثبيت
 
+</div>
+
 ```sh
 git clone https://github.com/Sifr-Dev/Specter.git
 cd Specter
 make
 ```
 
+<div dir="rtl">
+
 الناتج ثنائي واحد باسم `specter` في جذر المستودع. لتثبيته في مسار داخل `PATH`:
+
+</div>
 
 ```sh
 install -m755 specter /usr/local/bin/specter
 ```
 
+<div dir="rtl">
+
 لا يوجد هدف `make install`؛ التثبيت خطوة يدوية مقصودة لثنائي واحد.
 
 ## البدء السريع
+
+</div>
 
 ```sh
 make
 ./specter 127.0.0.1:8899 -n 20 --http
 ```
 
+<div dir="rtl">
+
 خادم محلي للتجربة:
+
+</div>
 
 ```sh
 python3 -m http.server 8899 --bind 127.0.0.1 &
 ./specter 127.0.0.1:8899 -n 20 --http --json | jq .first_byte.p99
 ```
 
+<div dir="rtl">
+
 المنفذ إلزامي: `host:port` أو `[ipv6-address]:port`. اسم مضيف بلا منفذ يُرفض
 بالرمز 2.
 
 ## الاستخدام
 
+</div>
+
 ```text
 specter host:port [-n COUNT] [-t TIMEOUT_MS] [--http] [--json]
 specter [IPv6-address]:port ...
 ```
+
+<div dir="rtl">
 
 | الخيار | المعنى | الافتراضي |
 |---|---|---|
@@ -111,19 +131,27 @@ specter [IPv6-address]:port ...
 
 مثال خرج جدولي:
 
+</div>
+
 ```text
 specter 127.0.0.1:8899  ok=20/20 connected=20 first_byte_ok=20
   connect    min 0.027  p50 0.038  p90 0.060  p99 0.078  max 0.078  mean 0.040 ms
   first_byte min 0.443  p50 1.448  p90 2.083  p99 4.507  max 4.507  mean 1.333 ms
 ```
 
+<div dir="rtl">
+
 مثال خرج JSON — الشكل مستقر ومقصود:
+
+</div>
 
 ```json
 {"target":"127.0.0.1:8899","count":20,"ok":20,"connected":20,"first_byte_ok":20,
  "connect":{"min":0.027,"p50":0.038,"p90":0.060,"p99":0.078,"max":0.078,"mean":0.040},
  "first_byte":{"min":0.443,"p50":1.448,"p90":2.083,"p99":4.507,"max":4.507,"mean":1.333}}
 ```
+
+<div dir="rtl">
 
 مفتاح `first_byte` لا يظهر إلا مع `--http`. كل الأزمنة بالمللي ثانية.
 
@@ -172,6 +200,8 @@ specter 127.0.0.1:8899  ok=20/20 connected=20 first_byte_ok=20
 
 ## البناء والاختبار
 
+</div>
+
 ```sh
 make                # بناء الثنائي
 make test           # 193 فحصًا
@@ -179,14 +209,20 @@ make test-sanitize  # نفس الحزمة تحت ASan + UBSan
 make clean          # حذف النواتج
 ```
 
+<div dir="rtl">
+
 ### نتائج التحقق
 
 نُفِّذت في 2026-11-29 على Linux x86-64 (7.3.6-zen1) بـ GCC 16.2.1:
+
+</div>
 
 ```text
 $ make && make test
 193 checks, 0 failures
 ```
+
+<div dir="rtl">
 
 الحزمة تغطي تحليل الوسائط والأهداف، وتهريب JSON، وصياغة الطلب، وإحصاء
 المئينات، وتصنيف الأعطال. حالات التشخيص تقود الثنائي الحقيقي عبر مقبس
@@ -206,11 +242,15 @@ loopback في النواة، لا شبكة حقيقية.
 - **الطريقة:** تشغيل واحد لـ `./specter 127.0.0.1:8899 -n 20 --http`، بلا
   تجاهل تسخين.
 
+</div>
+
 ```text
 specter 127.0.0.1:8899  ok=20/20 connected=20 first_byte_ok=20
   connect    min 0.027  p50 0.038  p90 0.060  p99 0.078  max 0.078  mean 0.040 ms
   first_byte min 0.443  p50 1.448  p90 2.083  p99 4.507  max 4.507  mean 1.333 ms
 ```
+
+<div dir="rtl">
 
 أرقام loopback يغلب عليها جدولة العمليات وخادم Python؛ لا تقول شيئًا عن زمن
 وصول شبكة واسعة. والعيّنات متتالية، فلا يوجد أثر تزامن يمكن قياسه.
@@ -273,5 +313,6 @@ HTTP قد ينجح الاتصال ويفشل البايت الأول، فيظه�
 ## الترخيص
 
 MIT. راجع [LICENSE](LICENSE).
+
 
 </div>
