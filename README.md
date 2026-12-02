@@ -2,7 +2,7 @@
 
 <img src="assets/negative-mark.svg" alt="Negative mark" width="64">
 
-<img src="assets/banner.svg" alt="Specter — TCP and HTTP first-byte latency prober" width="100%">
+<img src="assets/banner.svg" alt="Specter: TCP and HTTP first-byte latency prober" width="100%">
 
 # Specter
 
