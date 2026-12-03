@@ -19,6 +19,7 @@
 
 #include "probe.hpp"
 #include "stats.hpp"
+#include "version.hpp"
 
 namespace {
 
@@ -249,10 +250,16 @@ ProbeResult probe(const addrinfo& address, int timeout_ms, bool http,
 }  // namespace
 
 int main(int argc, char** argv) {
+    // A release needs a way to name itself without resolving a target.
+    if (argc == 2 && (!std::strcmp(argv[1], "--version") || !std::strcmp(argv[1], "-V"))) {
+        std::printf("specter %s\n", SPECTER_VERSION);
+        return 0;
+    }
     if (argc < 2) {
         std::fprintf(stderr,
                      "usage: specter host:port [-n COUNT] [-t TIMEOUT_MS] [--http] [--json]\n"
-                     "       specter [IPv6-address]:port ...\n");
+                     "       specter [IPv6-address]:port ...\n"
+                     "       specter --version\n");
         return 2;
     }
 

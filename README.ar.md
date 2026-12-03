@@ -17,6 +17,7 @@
 <p>
   <img alt="C++17" src="https://img.shields.io/badge/C%2B%2B-17-00599C?style=for-the-badge&logo=cplusplus&logoColor=white&labelColor=05070a">
   <img alt="BUILD: MAKE" src="https://img.shields.io/badge/BUILD-MAKE-c8cdd7?style=for-the-badge&labelColor=05070a">
+  <img alt="الإصدار 0.1.1" src="https://img.shields.io/badge/VERSION-0.1.1-c8cdd7?style=for-the-badge&labelColor=05070a">
   <img alt="193 checks" src="https://img.shields.io/badge/CHECKS-193_PASSING-39c5cf?style=for-the-badge&labelColor=05070a">
   <img alt="License MIT" src="https://img.shields.io/badge/LICENSE-MIT-2ea043?style=for-the-badge&labelColor=05070a">
   <img alt="CI" src="https://github.com/Sifr-Dev/Specter/actions/workflows/ci.yml/badge.svg">
@@ -41,7 +42,7 @@ git clone https://github.com/Sifr-Dev/Specter.git
 cd Specter && make
 ```
 
-ينتج البناء الملف `./specter`. ويحمل كل إصدار موسوم أرشيفات جاهزة على صفحة [Releases](https://github.com/Sifr-Dev/Specter/releases):
+ينتج البناء الملف `./specter`، ويطبع `./specter --version` السطر `specter 0.1.1`، وهو الإصدار الحالي. ويحمل كل إصدار موسوم أرشيفات جاهزة على صفحة [Releases](https://github.com/Sifr-Dev/Specter/releases):
 
 | الأرشيف | المنصة | الربط |
 |---|---|---|
@@ -102,6 +103,7 @@ $ ./specter 127.0.0.1:8899 -n 5 --http --json | jq -c .
 $ ./specter
 usage: specter host:port [-n COUNT] [-t TIMEOUT_MS] [--http] [--json]
        specter [IPv6-address]:port ...
+       specter --version
 ```
 
 | الخيار | المعنى |
@@ -110,6 +112,7 @@ usage: specter host:port [-n COUNT] [-t TIMEOUT_MS] [--http] [--json]
 | `-t <مللي ثانية>` | مهلة كل عيّنة بالمللي ثانية، والافتراضي 2000 |
 | `--http` | قياس زمن أول بايت من استجابة HTTP أيضًا |
 | `--json` | طباعة JSON بدل الجدول |
+| `--version` | طباعة `specter 0.1.1` والخروج |
 
 ## ما تقيسه
 
