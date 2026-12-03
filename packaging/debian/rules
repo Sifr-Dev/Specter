@@ -12,6 +12,9 @@ DEB_LDFLAGS := $(shell dpkg-buildflags --get LDFLAGS 2>/dev/null)
 CXXFLAGS ?= $(if $(strip $(DEB_CXXFLAGS)),$(DEB_CXXFLAGS),-O2)
 CPPFLAGS ?= $(DEB_CPPFLAGS)
 LDFLAGS ?= $(DEB_LDFLAGS)
+# The binary's self-reported version comes from the changelog, so a package can
+# never disagree with the version dpkg records for it.
+VERSION := $(shell dpkg-parsechangelog -S Version | cut -d- -f1)
 PKGDIR := debian/specter
 DOCDIR := $(PKGDIR)/usr/share/doc/specter
 
@@ -21,7 +24,8 @@ DOCDIR := $(PKGDIR)/usr/share/doc/specter
 
 build: build-arch
 build-arch:
-	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -std=c++17 -Wall -Wextra $(LDFLAGS) -o specter main.cpp
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -std=c++17 -Wall -Wextra \
+		-DSPECTER_VERSION='"$(VERSION)"' $(LDFLAGS) -o specter main.cpp
 	if ! echo " $(DEB_BUILD_OPTIONS) " | grep -q " nostrip "; then \
 		strip --strip-unneeded specter; \
 	fi
@@ -35,6 +39,7 @@ binary-arch: build-arch
 	install -d $(PKGDIR)/DEBIAN $(PKGDIR)/usr/bin $(DOCDIR)
 	install -m 0755 specter $(PKGDIR)/usr/bin/specter
 	install -m 0644 README.md $(DOCDIR)/README.md
+	install -m 0644 CHANGELOG.md $(DOCDIR)/CHANGELOG.md
 	install -m 0644 debian/copyright $(DOCDIR)/copyright
 	gzip -9n -c debian/changelog > $(DOCDIR)/changelog.Debian.gz
 	chmod 0644 $(DOCDIR)/changelog.Debian.gz
