@@ -42,7 +42,7 @@ install -Dpm 0755 specter %{buildroot}%{_bindir}/specter
 %{_bindir}/specter
 
 %changelog
-* Thu Dec 03 2026 Mohamed Salahy <264395179+mohamedsalahi@users.noreply.github.com> - 0.1.1-1
+* Thu Dec 03 2026 Mohamed Salahy <salahy@tutanota.com> - 0.1.1-1
 - New upstream release 0.1.1 from tag v0.1.1
-* Thu Dec 03 2026 Mohamed Salahy <264395179+mohamedsalahi@users.noreply.github.com> - 0.1.0-1
+* Thu Dec 03 2026 Mohamed Salahy <salahy@tutanota.com> - 0.1.0-1
 - Initial Fedora package from upstream tag v0.1.0
