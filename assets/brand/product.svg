@@ -1,12 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><rect width="64" height="64" fill="#020307"/><path d="M64 0H0V64H64V0Z" fill="#E8EDE9"/><g transform="translate(32 32) scale(1.1746) translate(-32 -32)">
-<g clip-path="url(#clip0_6_5794)">
-
-
-<path d="M5.33337 45.3333H32L56 8V32L34.6667 58.6667H5.33337V45.3333Z" fill="#020307"/>
-</g>
-<defs>
-<clipPath id="clip0_6_5794">
-<rect width="64" height="64" fill="white"/>
-</clipPath>
-</defs>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512" role="img" aria-label="specter emblem"><rect x="2" y="2" width="96" height="96" rx="2" fill="#FFFFFF" stroke="#11131A" stroke-width="4"/><circle cx="50" cy="50" r="32" fill="none" stroke="#0D0F17" stroke-width="6.5"/><polygon points="50,24 72,66 28,66" fill="none" stroke="#DC3522" stroke-width="6.5" stroke-linejoin="miter"/><circle cx="50" cy="52" r="8" fill="#DC3522"/></svg>
