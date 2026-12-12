@@ -48,8 +48,7 @@ cd Specter && make
 ```
 
 The build writes `./specter`; `./specter --version` prints `specter 0.1.1`, the
-current release. Each tagged release also carries prebuilt
-archives on the [Releases](https://github.com/Sifr-Dev/Specter/releases) page:
+version in this checkout. Build from source if the [Releases page](https://github.com/Sifr-Dev/Specter/releases) has no binary for your platform. The release workflow targets these archives:
 
 | Archive | Platform | Linking |
 |---|---|---|
@@ -60,8 +59,7 @@ archives on the [Releases](https://github.com/Sifr-Dev/Specter/releases) page:
 
 The Linux archives are single statically linked executables. macOS does not
 support fully static executables, so those archives link only against the
-system libraries that ship with the operating system. `SHA256SUMS` is attached
-to the same release.
+system libraries that ship with the operating system. For prebuilt downloads, verify the archive against `SHA256SUMS` from the same release.
 
 ## Run it
 
