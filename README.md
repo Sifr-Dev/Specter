@@ -140,42 +140,6 @@ usage: specter host:port [-n COUNT] [-t TIMEOUT_MS] [--http] [--json]
   network unreachable, host unreachable, reset, peer close, or deadline expiry.
 - IPv4 and IPv6 targets, given as a hostname or a literal address.
 
-## What it does not
-
-- **No TLS handshake timing.** Specter never performs a TLS handshake. Against
-  port 443 it can time the TCP connect, but the `first_byte` row measures a
-  plaintext request against a TLS endpoint and tells you nothing about TLS.
-- **Not a load generator.** Samples are strictly sequential. There is no
-  concurrency flag, no request rate, no throughput measurement and no way to
-  open many connections at once.
-- **Not a full HTTP client.** The request is a fixed `GET /` in HTTP/1.0 with
-  `Connection: close`. No other method, path, header, redirect or body is
-  supported, and the response body is never read.
-- **Not a packet-level measurement.** Times come from the process clock around
-  socket calls. Kernel queueing, scheduling and the clock's resolution are part
-  of every number.
-- **Not a continuous monitor.** One run measures one target for `-n` samples and
-  exits.
-
-## Limits
-
-- One target per run. Multi-target runs from a file are not supported.
-- DNS is resolved once at startup. The next address is tried only when the
-  previous one fails to connect, so a mid-run DNS change is not seen.
-- A sample's connect, send and receive share one absolute deadline, set by
-  `-t`. The whole sample is bounded by that value, not each phase separately.
-- A `recv()` of zero before the first byte is a peer close, not a timeout. A
-  deadline expiry is reported as a timeout only when the wait itself expired.
-- Percentiles use nearest rank. There is no histogram, no CSV output and no
-  configurable percentile set.
-- The verification harness forks loopback servers, so it targets Linux and
-  macOS. Windows is not supported.
-- The Linux release binary is statically linked. glibc resolves hostnames
-  through NSS modules loaded at run time, so if those modules do not match the
-  build glibc, pass a numeric address instead of a hostname.
-- Loopback numbers in this repository measure the prober and the kernel
-  loopback path. They say nothing about wide-area latency.
-
 ## Exit codes
 
 | Code | Meaning |
@@ -208,7 +172,7 @@ peer past the deadline. CI runs the build, the checks and the same checks under
 AddressSanitizer and UBSan. The record is in
 [docs/verification.md](docs/verification.md), the design in
 [docs/architecture.md](docs/architecture.md), and the boundaries in
-[docs/limits.md](docs/limits.md). An Arabic edition of these pages lives in
+. An Arabic edition of these pages lives in
 [docs/ar/](docs/ar/).
 
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="assets/brand/lockup-horizontal-light.svg"><img src="assets/brand/lockup-horizontal-dark.svg" alt="Sifr" width="240"></picture><br><sub><a href="https://sifr.is-a.dev/p/specter/">Specter</a> · part of <a href="https://sifr.is-a.dev">Sifr</a> · <a href="assets/brand/README.md">Brand assets</a></sub></p>
