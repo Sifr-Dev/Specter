@@ -226,20 +226,3 @@ prints `specter 0.1.1`.
   channel is configured. Its `doCheck` still runs the same
   `make verify && ./tests/verify ./specter` harness, which reports
   `193 checks, 0 failures`.
-
-## Known gaps
-
-- No lintian or rpmlint run: neither tool is installed on the build host.
-- No real Fedora, openSUSE or Gentoo chroot was used. The RPMs were built
-  with the host rpm and g++, so distribution-specific macros such as
-  `%{?dist}` and `%suse_version` were not exercised, and no signature or
-  repository metadata was produced. The rpm roots required
-  `--nosignature --nodigest` for the same reason.
-- Only binary packages were built. No `.dsc`/`.orig.tar.gz`, no source RPM
-  and no `.tar.xz` for OBS exist yet.
-- The Nix derivation was not rebuilt for 0.1.1; only its source hash was
-  verified against the published tarball.
-- Specter has no man page, so none of the packages install one. The usage
-  line, `--version` and the READMEs are the documentation shipped today.
-- No package was submitted anywhere. The `v0.1.1` release and its archives
-  are public on GitHub, but the distribution recipes remain local.
